@@ -252,7 +252,7 @@ function AccountRows<T extends Account>({
               <button onClick={() => copyUsername(rowKey, a.username)}>
                 {copiedKey === rowKey ? 'Copied' : 'Copy username'}
               </button>
-              <a href={a.href} target="_blank" rel="noreferrer">
+              <a className="button" href={a.href} target="_blank" rel="noreferrer">
                 Open profile
               </a>
             </span>

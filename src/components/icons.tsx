@@ -11,16 +11,20 @@ const stroke = {
 export function Logo(): JSX.Element {
   return (
     <svg className="logo" viewBox="0 0 40 40" aria-hidden="true">
-      <defs>
-        <linearGradient id="logo-gradient" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stopColor="#f59e3b" />
-          <stop offset="0.5" stopColor="#d946a8" />
-          <stop offset="1" stopColor="#6d5ef7" />
-        </linearGradient>
-      </defs>
-      <rect width="40" height="40" rx="11" fill="url(#logo-gradient)" />
+      <rect width="40" height="40" rx="10" fill="#0d7480" />
       <circle cx="18" cy="18" r="7.5" fill="none" stroke="#fff" strokeWidth="3" />
       <path d="M24 24l6.5 6.5" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+/** Two lists side by side with an arrow between them: A compared with B. */
+export function CompareIcon(): JSX.Element {
+  return (
+    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" {...stroke}>
+      <rect x="3" y="4" width="6" height="16" rx="1.5" />
+      <rect x="15" y="4" width="6" height="16" rx="1.5" />
+      <path d="M10.5 12h3M12 10.5l1.5 1.5-1.5 1.5" />
     </svg>
   )
 }

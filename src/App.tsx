@@ -7,7 +7,7 @@ import { deleteSnapshot, exportHistory, loadSnapshots, saveSnapshots } from './h
 import HistoryPanel from './components/HistoryPanel'
 import ResultsPanel from './components/ResultsPanel'
 import ScriptPanel from './components/ScriptPanel'
-import { Logo, LockIcon } from './components/icons'
+import { CompareIcon, Logo, LockIcon } from './components/icons'
 import './App.css'
 
 function errorMessage(err: unknown): string {
@@ -146,7 +146,7 @@ function App(): JSX.Element {
 
   return (
     <div className="app">
-      <header className="app-header">
+      <header className="topbar">
         <Logo />
         <div className="app-title">
           <h1>InstaAudit</h1>
@@ -158,45 +158,54 @@ function App(): JSX.Element {
         </span>
       </header>
 
-      <ScriptPanel />
+      <div className="layout">
+        <aside className="sidebar">
+          <HistoryPanel
+            snapshots={snapshots}
+            aId={selection.aId}
+            bId={selection.bId}
+            busy={busy}
+            onFiles={handleFiles}
+            onPaste={handlePaste}
+            onSelect={handleSelect}
+            onSelectPair={(aId, bId) => setSelection({ aId, bId })}
+            onDelete={handleDelete}
+            onExport={() => exportHistory(snapshots)}
+          />
+          <ScriptPanel />
+        </aside>
 
-      <HistoryPanel
-        snapshots={snapshots}
-        aId={selection.aId}
-        bId={selection.bId}
-        busy={busy}
-        onFiles={handleFiles}
-        onPaste={handlePaste}
-        onSelect={handleSelect}
-        onSelectPair={(aId, bId) => setSelection({ aId, bId })}
-        onDelete={handleDelete}
-        onExport={() => exportHistory(snapshots)}
-      />
-
-      {error && <div className="error-banner">{error}</div>}
-
-      <main>
-        {result && a && b ? (
-          <ResultsPanel result={result} a={a} b={b} />
-        ) : (
-          <div className="empty-state">
-            <p className="empty-state-title">
-              {snapshots.length === 0
-                ? 'Nothing to compare yet'
-                : snapshots.length === 1
-                  ? 'One more to go'
-                  : 'Pick two snapshots'}
-            </p>
-            <p>
-              {snapshots.length === 0
-                ? 'Add a followers list to start your history.'
-                : snapshots.length === 1
-                  ? 'Add a second list to see who left and who joined between the two.'
-                  : 'Pick an A and a B snapshot above to compare them.'}
-            </p>
-          </div>
-        )}
-      </main>
+        <main className="main">
+          {error && (
+            <div className="error-banner" role="alert">
+              {error}
+            </div>
+          )}
+          {result && a && b ? (
+            <ResultsPanel result={result} a={a} b={b} />
+          ) : (
+            <div className="empty-state">
+              <span className="empty-state-icon">
+                <CompareIcon />
+              </span>
+              <p className="empty-state-title">
+                {snapshots.length === 0
+                  ? 'Nothing to compare yet'
+                  : snapshots.length === 1
+                    ? 'One more to go'
+                    : 'Pick two snapshots'}
+              </p>
+              <p>
+                {snapshots.length === 0
+                  ? 'Add a followers list to start your history.'
+                  : snapshots.length === 1
+                    ? 'Add a second list to see who left and who joined between the two.'
+                    : 'Pick an A and a B snapshot to compare them.'}
+              </p>
+            </div>
+          )}
+        </main>
+      </div>
     </div>
   )
 }
