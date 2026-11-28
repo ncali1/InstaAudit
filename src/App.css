@@ -833,3 +833,38 @@ button.danger:hover:not(:disabled) {
     padding-left: 44px;
   }
 }
+
+/* On the narrowest phones the A/B choice and delete leave only ~100px beside the date, so it
+   wraps and the file name shrinks to a few letters. Give the text the full width and put the
+   controls on a line of their own beneath it. */
+@media (max-width: 400px) {
+  .history-header {
+    flex-wrap: wrap;
+  }
+
+  .history-header .meta {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .snapshot-rows li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'date date date'
+      'info info info'
+      'delta slots del';
+    row-gap: 2px;
+  }
+
+  .delta,
+  .delta-placeholder,
+  .slot-toggle,
+  .snapshot-rows .icon-button,
+  .snapshot-rows .danger {
+    margin-top: 8px;
+  }
+
+  .slot-toggle {
+    justify-self: end;
+  }
+}
