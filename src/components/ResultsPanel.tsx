@@ -1,16 +1,26 @@
-import { useMemo, useState, type JSX } from 'react'
+import { useMemo, useRef, useState, type CSSProperties, type JSX, type KeyboardEvent } from 'react'
 import type { Account, CompareResult, Snapshot } from '@shared/types'
 import { toCsv } from '@shared/csv'
 import { downloadFile } from '../history'
 import { formatDay } from './HistoryPanel'
+import TrendChart from './TrendChart'
+import { CheckIcon, CopyIcon, DownloadIcon, ExternalIcon, SearchIcon } from './icons'
 
 interface Props {
   result: CompareResult
   a: Snapshot
   b: Snapshot
+  /** Every snapshot, oldest first, for the chart. */
+  snapshots: Snapshot[]
 }
 
 type Tab = 'missing' | 'renamed' | 'added'
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: 'missing', label: 'Not in B' },
+  { id: 'renamed', label: 'Renamed' },
+  { id: 'added', label: 'New in B' }
+]
 
 function matches(account: Account, query: string): boolean {
   return (
@@ -19,12 +29,8 @@ function matches(account: Account, query: string): boolean {
   )
 }
 
-function ProfileLink({ account }: { account: Account }): JSX.Element {
-  return (
-    <a href={account.href} target="_blank" rel="noreferrer">
-      @{account.username}
-    </a>
-  )
+function plural(n: number, one: string, many: string): string {
+  return `${n.toLocaleString()} ${n === 1 ? one : many}`
 }
 
 function Avatar({ username }: { username: string }): JSX.Element {
@@ -36,37 +42,66 @@ function Avatar({ username }: { username: string }): JSX.Element {
   )
 }
 
-/** A summary tile that doubles as the tab selector for its list. */
-function StatTab({
-  kind,
-  label,
-  count,
-  active,
-  onSelect
+/** Copies one username; the icon turns into a check for a moment to confirm it. */
+function CopyButton({
+  username,
+  copied,
+  onCopy
 }: {
-  kind: Tab
-  label: string
-  count: number
-  active: boolean
-  onSelect: (tab: Tab) => void
+  username: string
+  copied: boolean
+  onCopy: () => void
 }): JSX.Element {
   return (
     <button
-      role="tab"
-      aria-selected={active}
-      className={`stat ${kind}${active ? ' active' : ''}`}
-      onClick={() => onSelect(kind)}
+      className="icon-button row-icon"
+      aria-label={copied ? `Copied @${username}` : `Copy @${username}`}
+      title={copied ? 'Copied' : 'Copy username'}
+      onClick={onCopy}
     >
-      <span className="stat-count">{count.toLocaleString()}</span>
-      <span className="stat-label">{label}</span>
+      <span className={`swap${copied ? ' is-done' : ''}`}>
+        <CopyIcon />
+        <CheckIcon />
+      </span>
     </button>
   )
 }
 
-function ResultsPanel({ result, a, b }: Props): JSX.Element {
-  const [tab, setTab] = useState<Tab>('missing')
+function OpenLink({ account }: { account: Account }): JSX.Element {
+  return (
+    <a
+      className="icon-button row-icon"
+      href={account.href}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={`Open @${account.username} on Instagram`}
+      title="Open profile"
+    >
+      <ExternalIcon />
+    </a>
+  )
+}
+
+/** The first list that has anyone in it, so a comparison never opens on an empty tab while
+ *  another holds the news. */
+function firstNonEmptyTab(result: CompareResult): Tab {
+  if (result.missing.length > 0) return 'missing'
+  if (result.renamed.length > 0) return 'renamed'
+  if (result.added.length > 0) return 'added'
+  return 'missing'
+}
+
+/** Rendered with a key per A/B pair, so picking another pair starts fresh: first non-empty tab,
+ *  no filter. */
+function ResultsPanel({ result, a, b, snapshots }: Props): JSX.Element {
+  const [tab, setTab] = useState<Tab>(() => firstNonEmptyTab(result))
+  /** True when the last tab change came from the keyboard: the indicator jumps instead of
+   *  sliding, because motion on a key press makes it feel slower than the key. */
+  const [instant, setInstant] = useState(false)
   const [query, setQuery] = useState('')
   const [copied, setCopied] = useState(false)
+  const [copiedKey, setCopiedKey] = useState<string | null>(null)
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
 
   const q = query.trim().toLowerCase()
   const missing = useMemo(() => result.missing.filter((a) => matches(a, q)), [result, q])
@@ -75,6 +110,13 @@ function ResultsPanel({ result, a, b }: Props): JSX.Element {
     () => result.renamed.filter((r) => matches(r.before, q) || matches(r.after, q)),
     [result, q]
   )
+
+  const counts: Record<Tab, number> = {
+    missing: result.missing.length,
+    renamed: result.renamed.length,
+    added: result.added.length
+  }
+  const tabIndex = TABS.findIndex((t) => t.id === tab)
 
   const visibleUsernames =
     tab === 'missing'
@@ -87,6 +129,12 @@ function ResultsPanel({ result, a, b }: Props): JSX.Element {
     await navigator.clipboard.writeText(visibleUsernames.join('\n'))
     setCopied(true)
     setTimeout(() => setCopied(false), 1500)
+  }
+
+  const copyUsername = async (rowKey: string, username: string): Promise<void> => {
+    await navigator.clipboard.writeText(username)
+    setCopiedKey(rowKey)
+    setTimeout(() => setCopiedKey((current) => (current === rowKey ? null : current)), 1500)
   }
 
   /** Saves the list currently shown (after filtering) as a spreadsheet file. */
@@ -107,42 +155,54 @@ function ResultsPanel({ result, a, b }: Props): JSX.Element {
     downloadFile(`instaaudit-${name}-${day(a.loadedAt)}-to-${day(b.loadedAt)}.csv`, csv, 'text/csv')
   }
 
+  const selectTab = (next: Tab, fromKeyboard: boolean): void => {
+    setInstant(fromKeyboard)
+    setTab(next)
+  }
+
+  /** Left and Right move between the tabs, as the tabs pattern expects. */
+  const onTabKey = (e: KeyboardEvent<HTMLButtonElement>): void => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    e.preventDefault()
+    const next = (tabIndex + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length
+    selectTab(TABS[next].id, true)
+    tabRefs.current[next]?.focus()
+  }
+
+  const rows = tab === 'missing' ? missing : tab === 'added' ? added : null
+
   return (
     <div className="results">
-      <h2 className="results-title">
-        <span className="slot-tag">A</span> {formatDay(a.loadedAt)}
-        <span className="arrow">→</span>
-        <span className="slot-tag">B</span> {formatDay(b.loadedAt)}
-      </h2>
-      <nav className="stats" role="tablist">
-        <StatTab
-          kind="missing"
-          label="Not in B"
-          count={result.missing.length}
-          active={tab === 'missing'}
-          onSelect={setTab}
-        />
-        <StatTab
-          kind="renamed"
-          label="Renamed"
-          count={result.renamed.length}
-          active={tab === 'renamed'}
-          onSelect={setTab}
-        />
-        <StatTab
-          kind="added"
-          label="New in B"
-          count={result.added.length}
-          active={tab === 'added'}
-          onSelect={setTab}
-        />
-      </nav>
+      <header className="results-header">
+        <p className="eyebrow">
+          <span className="slot-tag">A</span>
+          {formatDay(a.loadedAt)}
+          <span className="eyebrow-arrow" aria-hidden="true">
+            →
+          </span>
+          <span className="slot-tag">B</span>
+          {formatDay(b.loadedAt)}
+        </p>
+        <h2 className="headline">
+          {counts.missing === 0 ? (
+            'No one left between these two lists'
+          ) : (
+            <>
+              <span className="headline-number tone-missing">
+                {counts.missing.toLocaleString()}
+              </span>{' '}
+              {counts.missing === 1 ? 'account' : 'accounts'} no longer in your list
+            </>
+          )}
+        </h2>
+        <p className="headline-sub">
+          {plural(counts.added, 'new follower', 'new followers')} ·{' '}
+          {plural(counts.renamed, 'rename', 'renames')} · {result.inBoth.toLocaleString()} in both
+          · A had {a.accounts.length.toLocaleString()}, B has {b.accounts.length.toLocaleString()}
+        </p>
+      </header>
 
-      <p className="meta results-summary">
-        A has {a.accounts.length.toLocaleString()} accounts · B has{' '}
-        {b.accounts.length.toLocaleString()} ·{' '}
-        {result.inBoth.toLocaleString()} in both
-      </p>
+      <TrendChart snapshots={snapshots} aId={a.id} bId={b.id} />
 
       {!result.canDetectRenames && (
         <div className="notice">
@@ -152,114 +212,136 @@ function ResultsPanel({ result, a, b }: Props): JSX.Element {
         </div>
       )}
 
-      <div className="results-toolbar">
-        <input
-          type="search"
-          placeholder="Filter by username or name"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        <button disabled={visibleUsernames.length === 0} onClick={copy}>
-          {copied ? 'Copied' : 'Copy list'}
-        </button>
-        <button disabled={visibleUsernames.length === 0} onClick={downloadCsv}>
-          Download CSV
-        </button>
-      </div>
+      <section className="list-card" aria-label="Accounts">
+        <div className="list-toolbar">
+          <div
+            className={`segmented${instant ? ' is-instant' : ''}`}
+            role="tablist"
+            aria-label="Which accounts to show"
+            style={{ '--index': tabIndex } as CSSProperties}
+          >
+            <span className="segmented-indicator" aria-hidden="true" />
+            {TABS.map((t, i) => (
+              <button
+                key={t.id}
+                ref={(el) => {
+                  tabRefs.current[i] = el
+                }}
+                role="tab"
+                id={`tab-${t.id}`}
+                aria-selected={tab === t.id}
+                aria-controls="account-panel"
+                tabIndex={tab === t.id ? 0 : -1}
+                className={`segment tone-${t.id}`}
+                onClick={() => selectTab(t.id, false)}
+                onKeyDown={onTabKey}
+              >
+                <span className="segment-label">{t.label}</span>
+                <span className="segment-count">{counts[t.id].toLocaleString()}</span>
+              </button>
+            ))}
+          </div>
 
-      {tab === 'missing' && (
-        <>
-          <p className="tab-hint">
-            In A but gone from B. That means they either left the list or their account
-            was deactivated, deleted or banned — the files can’t tell these apart, so open the
-            profile to check.
-          </p>
-          <AccountRows
-            accounts={missing}
-            note={(a) =>
-              'handleTakenBy' in a && a.handleTakenBy
-                ? 'original account gone — this handle now belongs to a different account'
-                : undefined
-            }
-          />
-        </>
-      )}
+          <label className="search">
+            <SearchIcon />
+            <span className="visually-hidden">Filter by username or name</span>
+            <input
+              type="search"
+              placeholder="Filter by username or name"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
 
-      {tab === 'renamed' && (
-        <>
+          <div className="list-actions">
+            <button disabled={visibleUsernames.length === 0} onClick={copy}>
+              {copied ? <CheckIcon /> : <CopyIcon />}
+              {copied ? 'Copied' : 'Copy list'}
+            </button>
+            <button disabled={visibleUsernames.length === 0} onClick={downloadCsv}>
+              <DownloadIcon />
+              CSV
+            </button>
+          </div>
+        </div>
+
+        <div id="account-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
           <p className="tab-hint">
-            Same account in both files, just under a new @handle. These are not counted as missing.
+            {tab === 'missing' &&
+              'In A but gone from B. That means they either left the list or their account was ' +
+                'deactivated, deleted or banned — the files can’t tell these apart, so open the ' +
+                'profile to check.'}
+            {tab === 'renamed' &&
+              'Same account in both files, just under a new @handle. These are not counted as missing.'}
+            {tab === 'added' && 'In B but not in A.'}
           </p>
-          {renamed.length === 0 ? (
-            <p className="empty">Nothing here.</p>
+
+          {rows !== null ? (
+            rows.length === 0 ? (
+              <p className="empty">{q ? 'No accounts match that filter.' : 'Nothing here.'}</p>
+            ) : (
+              <ul className="account-rows">
+                {rows.map((acc) => {
+                  const rowKey = acc.id ?? acc.username
+                  const note =
+                    'handleTakenBy' in acc && acc.handleTakenBy
+                      ? 'Original account gone — this handle now belongs to a different account'
+                      : null
+                  return (
+                    <li key={rowKey}>
+                      <Avatar username={acc.username} />
+                      <span className="row-main">
+                        <span className="username">@{acc.username}</span>
+                        {note && <span className="row-note">{note}</span>}
+                      </span>
+                      <span className="full-name">{acc.fullName ?? ''}</span>
+                      <span className="row-actions">
+                        <CopyButton
+                          username={acc.username}
+                          copied={copiedKey === rowKey}
+                          onCopy={() => copyUsername(rowKey, acc.username)}
+                        />
+                        <OpenLink account={acc} />
+                      </span>
+                    </li>
+                  )
+                })}
+              </ul>
+            )
+          ) : renamed.length === 0 ? (
+            <p className="empty">{q ? 'No accounts match that filter.' : 'Nothing here.'}</p>
           ) : (
             <ul className="account-rows">
-              {renamed.map((r) => (
-                <li key={r.before.id ?? r.before.username}>
-                  <Avatar username={r.after.username} />
-                  <span className="row-main">
-                    <span className="old-handle">@{r.before.username}</span>
-                    <span className="arrow">→</span>
-                    <ProfileLink account={r.after} />
-                    {r.after.fullName && <span className="full-name">{r.after.fullName}</span>}
-                  </span>
-                </li>
-              ))}
+              {renamed.map((r) => {
+                const rowKey = r.before.id ?? r.before.username
+                return (
+                  <li key={rowKey}>
+                    <Avatar username={r.after.username} />
+                    <span className="row-main">
+                      <span className="old-handle">@{r.before.username}</span>
+                      <span className="rename-arrow" aria-hidden="true">
+                        →
+                      </span>
+                      <span className="visually-hidden">renamed to</span>
+                      <span className="username">@{r.after.username}</span>
+                    </span>
+                    <span className="full-name">{r.after.fullName ?? ''}</span>
+                    <span className="row-actions">
+                      <CopyButton
+                        username={r.after.username}
+                        copied={copiedKey === rowKey}
+                        onCopy={() => copyUsername(rowKey, r.after.username)}
+                      />
+                      <OpenLink account={r.after} />
+                    </span>
+                  </li>
+                )
+              })}
             </ul>
           )}
-        </>
-      )}
-
-      {tab === 'added' && (
-        <>
-          <p className="tab-hint">In B but not in A.</p>
-          <AccountRows accounts={added} />
-        </>
-      )}
+        </div>
+      </section>
     </div>
-  )
-}
-
-function AccountRows<T extends Account>({
-  accounts,
-  note
-}: {
-  accounts: T[]
-  note?: (account: T) => string | undefined
-}): JSX.Element {
-  const [copiedKey, setCopiedKey] = useState<string | null>(null)
-
-  const copyUsername = async (rowKey: string, username: string): Promise<void> => {
-    await navigator.clipboard.writeText(username)
-    setCopiedKey(rowKey)
-    setTimeout(() => setCopiedKey((current) => (current === rowKey ? null : current)), 1500)
-  }
-
-  if (accounts.length === 0) return <p className="empty">Nothing here.</p>
-  return (
-    <ul className="account-rows">
-      {accounts.map((a) => {
-        const rowKey = a.id ?? a.username
-        return (
-          <li key={rowKey}>
-            <Avatar username={a.username} />
-            <span className="row-main">
-              <span className="username">@{a.username}</span>
-              {a.fullName && <span className="full-name">{a.fullName}</span>}
-              {note?.(a) && <span className="row-note">{note(a)}</span>}
-            </span>
-            <span className="row-actions">
-              <button onClick={() => copyUsername(rowKey, a.username)}>
-                {copiedKey === rowKey ? 'Copied' : 'Copy username'}
-              </button>
-              <a className="button" href={a.href} target="_blank" rel="noreferrer">
-                Open profile
-              </a>
-            </span>
-          </li>
-        )
-      })}
-    </ul>
   )
 }
 

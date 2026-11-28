@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type JSX } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type JSX } from 'react'
 import type { Slot, Snapshot } from '@shared/types'
 import { compareLists } from '@shared/compare'
 import { guessFormat } from '@shared/parse'
@@ -7,7 +7,17 @@ import { deleteSnapshot, exportHistory, loadSnapshots, saveSnapshots } from './h
 import HistoryPanel from './components/HistoryPanel'
 import ResultsPanel from './components/ResultsPanel'
 import ScriptPanel from './components/ScriptPanel'
-import { CompareIcon, Logo, LockIcon } from './components/icons'
+import TrendChart from './components/TrendChart'
+import {
+  CompareIcon,
+  DownloadIcon,
+  HelpIcon,
+  LockIcon,
+  Logo,
+  PasteIcon,
+  PlusIcon,
+  UploadIcon
+} from './components/icons'
 import './App.css'
 
 function errorMessage(err: unknown): string {
@@ -32,6 +42,12 @@ function App(): JSX.Element {
   const [selection, setSelection] = useState<Selection>({ aId: null, bId: null })
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [howToOpen, setHowToOpen] = useState(false)
+  const [dragging, setDragging] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
+  /** dragenter and dragleave fire for every child the pointer crosses, so count them: the
+   *  overlay hides only when the drag has left the window entirely. */
+  const dragDepth = useRef(0)
 
   useEffect(() => {
     loadSnapshots()
@@ -144,68 +160,174 @@ function App(): JSX.Element {
   const b = snapshots.find((s) => s.id === selection.bId) ?? null
   const result = useMemo(() => (a && b ? compareLists(a.accounts, b.accounts) : null), [a, b])
 
-  return (
-    <div className="app">
-      <header className="topbar">
-        <Logo />
-        <div className="app-title">
-          <h1>InstaAudit</h1>
-          <p className="subtitle">Track who stopped following you, snapshot by snapshot.</p>
-        </div>
-        <span className="privacy-pill" title="Your lists are read in this browser and never uploaded">
-          <LockIcon />
-          Runs in your browser
-        </span>
-      </header>
+  const pickFiles = (): void => inputRef.current?.click()
+  const hasFiles = (e: DragEvent): boolean => e.dataTransfer.types.includes('Files')
 
-      <div className="layout">
-        <aside className="sidebar">
+  const addButtons = (
+    <>
+      <button className="primary" disabled={busy} onClick={pickFiles}>
+        <PlusIcon />
+        {busy ? 'Adding…' : 'Add list'}
+      </button>
+      <button disabled={busy} onClick={handlePaste}>
+        <PasteIcon />
+        Paste
+      </button>
+    </>
+  )
+
+  return (
+    <div
+      className="shell"
+      onDragEnter={(e) => {
+        if (!hasFiles(e)) return
+        dragDepth.current += 1
+        if (!busy) setDragging(true)
+      }}
+      onDragOver={(e) => {
+        if (hasFiles(e)) e.preventDefault()
+      }}
+      onDragLeave={(e) => {
+        if (!hasFiles(e)) return
+        dragDepth.current = Math.max(0, dragDepth.current - 1)
+        if (dragDepth.current === 0) setDragging(false)
+      }}
+      onDrop={(e) => {
+        if (!hasFiles(e)) return
+        e.preventDefault()
+        dragDepth.current = 0
+        setDragging(false)
+        const files = [...e.dataTransfer.files]
+        if (files.length > 0 && !busy) handleFiles(files)
+      }}
+    >
+      <input
+        ref={inputRef}
+        type="file"
+        accept=".json,.csv,.txt"
+        multiple
+        hidden
+        onChange={(e) => {
+          const files = [...(e.target.files ?? [])]
+          // Reset so choosing the same file again still fires a change event.
+          e.target.value = ''
+          if (files.length > 0) handleFiles(files)
+        }}
+      />
+
+      <aside className="sidebar">
+        <div className="brand">
+          <Logo />
+          <div>
+            <h1>InstaAudit</h1>
+            <p className="brand-tagline">Who stopped following you</p>
+          </div>
+        </div>
+
+        <div className="sidebar-add">{addButtons}</div>
+
+        <section className="sidebar-section" aria-labelledby="snapshots-title">
+          <h2 id="snapshots-title" className="sidebar-label">
+            Snapshots
+            {snapshots.length > 0 && <span className="sidebar-count">{snapshots.length}</span>}
+          </h2>
           <HistoryPanel
             snapshots={snapshots}
             aId={selection.aId}
             bId={selection.bId}
-            busy={busy}
-            onFiles={handleFiles}
-            onPaste={handlePaste}
             onSelect={handleSelect}
             onSelectPair={(aId, bId) => setSelection({ aId, bId })}
             onDelete={handleDelete}
-            onExport={() => exportHistory(snapshots)}
           />
-          <ScriptPanel />
-        </aside>
+        </section>
 
-        <main className="main">
-          {error && (
-            <div className="error-banner" role="alert">
-              {error}
-            </div>
+        <footer className="sidebar-footer">
+          <button className="ghost" onClick={() => setHowToOpen(true)}>
+            <HelpIcon />
+            How to get your list
+          </button>
+          {snapshots.length > 0 && (
+            <button
+              className="ghost"
+              disabled={busy}
+              title="Download every snapshot as one file, to add on another computer"
+              onClick={() => exportHistory(snapshots)}
+            >
+              <DownloadIcon />
+              Export history
+            </button>
           )}
-          {result && a && b ? (
-            <ResultsPanel result={result} a={a} b={b} />
-          ) : (
+          <p className="privacy" title="Your lists are read in this browser and never uploaded">
+            <LockIcon />
+            Runs in your browser. Nothing is uploaded.
+          </p>
+        </footer>
+      </aside>
+
+      <main className="main">
+        {error && (
+          <div className="error-banner" role="alert">
+            {error}
+          </div>
+        )}
+
+        {result && a && b ? (
+          <ResultsPanel
+            key={`${a.id}:${b.id}`}
+            result={result}
+            a={a}
+            b={b}
+            snapshots={snapshots}
+          />
+        ) : snapshots.length === 0 ? (
+          <section className="welcome" aria-labelledby="welcome-title">
+            <span className="welcome-icon">
+              <UploadIcon />
+            </span>
+            <h2 id="welcome-title">Start your follower history</h2>
+            <p className="welcome-lead">
+              Add a followers list now and another one later. InstaAudit shows who left, who
+              joined and who changed their handle in between. Drop .json, .csv or .txt files
+              anywhere on this page.
+            </p>
+            <div className="welcome-actions">
+              {addButtons}
+              <button className="ghost" onClick={() => setHowToOpen(true)}>
+                <HelpIcon />
+                How to get your list
+              </button>
+            </div>
+          </section>
+        ) : (
+          <div className="results">
+            {snapshots.length === 1 && <TrendChart snapshots={snapshots} aId={null} bId={null} />}
             <div className="empty-state">
               <span className="empty-state-icon">
                 <CompareIcon />
               </span>
               <p className="empty-state-title">
-                {snapshots.length === 0
-                  ? 'Nothing to compare yet'
-                  : snapshots.length === 1
-                    ? 'One more to go'
-                    : 'Pick two snapshots'}
+                {snapshots.length === 1 ? 'One more to go' : 'Pick two snapshots'}
               </p>
               <p>
-                {snapshots.length === 0
-                  ? 'Add a followers list to start your history.'
-                  : snapshots.length === 1
-                    ? 'Add a second list to see who left and who joined between the two.'
-                    : 'Pick an A and a B snapshot to compare them.'}
+                {snapshots.length === 1
+                  ? 'Add a second list to see who left and who joined between the two.'
+                  : 'Choose an A and a B in the snapshot timeline to compare them.'}
               </p>
             </div>
-          )}
-        </main>
-      </div>
+          </div>
+        )}
+      </main>
+
+      {dragging && (
+        <div className="drop-overlay" aria-hidden="true">
+          <div className="drop-target">
+            <UploadIcon />
+            <p>Drop to add these lists</p>
+          </div>
+        </div>
+      )}
+
+      <ScriptPanel open={howToOpen} onClose={() => setHowToOpen(false)} />
     </div>
   )
 }

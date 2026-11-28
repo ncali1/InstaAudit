@@ -45,12 +45,22 @@
   --r-md: 12px;
   --r-lg: 16px;
 
-  /* One UI ease-out for every step: no bounce, no overshoot. Hover in 150ms, out 120ms,
-     press 90ms. Only colour, opacity and transform animate. */
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Strong custom curves: ease-out for anything answering the user (it moves at once),
+     ease-in-out only for something travelling across the screen. No bounce. Hover in 150ms,
+     out 120ms, press 120ms. Only colour, opacity and transform animate. */
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --m-in: 150ms;
   --m-out: 120ms;
-  --m-press: 90ms;
+  --m-press: 120ms;
+
+  /* The sidebar is dark in both schemes: a fixed frame around the content. */
+  --side-bg: #11222a;
+  --side-surface: #1a2e36;
+  --side-line: #2a4049;
+  --side-text: #e6eef1;
+  --side-muted: #93a7ae;
+  --side-accent: #5cc3cc;
 
   color-scheme: light;
 }
@@ -143,12 +153,26 @@ h2 {
   outline-offset: 2px;
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Reduced motion means fewer movements, not none: colour and opacity changes still help explain
+   what happened, so they stay. Everything that moves or scales is switched off. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
+    transition-property: color, background-color, border-color, opacity !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
   }
 }
