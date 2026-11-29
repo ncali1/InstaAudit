@@ -1,13 +1,25 @@
-import { useCallback, useEffect, useMemo, useState, type JSX } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type JSX } from 'react'
 import type { Slot, Snapshot } from '@shared/types'
 import { compareLists } from '@shared/compare'
+import { createDragTracker, hasFiles } from '@shared/drag'
 import { guessFormat } from '@shared/parse'
+import { createQueue } from '@shared/queue'
 import { mergeSnapshots, snapshotsFromFile } from '@shared/snapshot'
 import { deleteSnapshot, exportHistory, loadSnapshots, saveSnapshots } from './history'
 import HistoryPanel from './components/HistoryPanel'
 import ResultsPanel from './components/ResultsPanel'
 import ScriptPanel from './components/ScriptPanel'
-import { Logo, LockIcon } from './components/icons'
+import TrendChart from './components/TrendChart'
+import {
+  CompareIcon,
+  DownloadIcon,
+  HelpIcon,
+  LockIcon,
+  Logo,
+  PasteIcon,
+  PlusIcon,
+  UploadIcon
+} from './components/icons'
 import './App.css'
 
 function errorMessage(err: unknown): string {
@@ -32,6 +44,18 @@ function App(): JSX.Element {
   const [selection, setSelection] = useState<Selection>({ aId: null, bId: null })
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [howToOpen, setHowToOpen] = useState(false)
+  const [dragging, setDragging] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [drag] = useState(createDragTracker)
+  /** Files can be dropped while others are still being read, so batches wait their turn. Errors
+   *  clear when a run of batches starts, not between them, so no batch hides another's error. */
+  const [enqueue] = useState(() =>
+    createQueue((working) => {
+      setBusy(working)
+      if (working) setError(null)
+    })
+  )
 
   useEffect(() => {
     loadSnapshots()
@@ -50,38 +74,38 @@ function App(): JSX.Element {
   /** Parses the sources (nothing leaves the browser), adds what they hold to the history and
    *  selects the newest two snapshots. A source that fails is reported; the rest still load. */
   const add = useCallback(
-    async (sources: (() => Promise<{ fileName: string; content: string; date: Date }>)[]) => {
-      setError(null)
-      setBusy(true)
-      const incoming: Snapshot[] = []
-      const problems: string[] = []
-      for (const read of sources) {
-        try {
-          const { fileName, content, date } = await read()
-          incoming.push(...snapshotsFromFile(fileName, content, date))
-        } catch (err) {
-          problems.push(errorMessage(err))
+    (sources: (() => Promise<{ fileName: string; content: string; date: Date }>)[]) =>
+      enqueue(async () => {
+        const incoming: Snapshot[] = []
+        const problems: string[] = []
+        for (const read of sources) {
+          try {
+            const { fileName, content, date } = await read()
+            incoming.push(...snapshotsFromFile(fileName, content, date))
+          } catch (err) {
+            problems.push(errorMessage(err))
+          }
         }
-      }
-      if (incoming.length > 0) {
-        try {
-          await saveSnapshots(incoming)
-        } catch {
-          problems.push(
-            'The new snapshots are loaded, but this browser would not save them, so they will ' +
-              'be gone when you close the page.'
-          )
+        if (incoming.length > 0) {
+          try {
+            await saveSnapshots(incoming)
+          } catch {
+            problems.push(
+              'The new snapshots are loaded, but this browser would not save them, so they will ' +
+                'be gone when you close the page.'
+            )
+          }
+          setSnapshots((current) => {
+            const merged = mergeSnapshots(current, incoming)
+            setSelection(latestPair(merged))
+            return merged
+          })
         }
-        setSnapshots((current) => {
-          const merged = mergeSnapshots(current, incoming)
-          setSelection(latestPair(merged))
-          return merged
-        })
-      }
-      if (problems.length > 0) setError(problems.join(' '))
-      setBusy(false)
-    },
-    []
+        if (problems.length > 0) {
+          setError((current) => [...(current ? [current] : []), ...problems].join(' '))
+        }
+      }),
+    [enqueue]
   )
 
   const handleFiles = useCallback(
@@ -144,59 +168,171 @@ function App(): JSX.Element {
   const b = snapshots.find((s) => s.id === selection.bId) ?? null
   const result = useMemo(() => (a && b ? compareLists(a.accounts, b.accounts) : null), [a, b])
 
+  const pickFiles = (): void => inputRef.current?.click()
+  const dragsFiles = (e: DragEvent): boolean => hasFiles(e.dataTransfer.types)
+
+  const addButtons = (
+    <>
+      <button className="primary" disabled={busy} onClick={pickFiles}>
+        <PlusIcon />
+        {busy ? 'Adding…' : 'Add list'}
+      </button>
+      <button disabled={busy} onClick={handlePaste}>
+        <PasteIcon />
+        Paste
+      </button>
+    </>
+  )
+
   return (
-    <div className="app">
-      <header className="app-header">
-        <Logo />
-        <div className="app-title">
-          <h1>InstaAudit</h1>
-          <p className="subtitle">Track who stopped following you, snapshot by snapshot.</p>
-        </div>
-        <span className="privacy-pill" title="Your lists are read in this browser and never uploaded">
-          <LockIcon />
-          Runs in your browser
-        </span>
-      </header>
-
-      <ScriptPanel />
-
-      <HistoryPanel
-        snapshots={snapshots}
-        aId={selection.aId}
-        bId={selection.bId}
-        busy={busy}
-        onFiles={handleFiles}
-        onPaste={handlePaste}
-        onSelect={handleSelect}
-        onSelectPair={(aId, bId) => setSelection({ aId, bId })}
-        onDelete={handleDelete}
-        onExport={() => exportHistory(snapshots)}
+    <div
+      className="shell"
+      onDragEnter={(e) => {
+        if (!dragsFiles(e)) return
+        setDragging(drag.enter())
+      }}
+      onDragOver={(e) => {
+        if (dragsFiles(e)) e.preventDefault()
+      }}
+      onDragLeave={(e) => {
+        if (!dragsFiles(e)) return
+        setDragging(drag.leave())
+      }}
+      onDrop={(e) => {
+        if (!dragsFiles(e)) return
+        e.preventDefault()
+        setDragging(drag.drop())
+        const files = [...e.dataTransfer.files]
+        if (files.length > 0) handleFiles(files)
+      }}
+    >
+      <input
+        ref={inputRef}
+        type="file"
+        accept=".json,.csv,.txt"
+        multiple
+        hidden
+        onChange={(e) => {
+          const files = [...(e.target.files ?? [])]
+          // Reset so choosing the same file again still fires a change event.
+          e.target.value = ''
+          if (files.length > 0) handleFiles(files)
+        }}
       />
 
-      {error && <div className="error-banner">{error}</div>}
+      <aside className="sidebar">
+        <div className="brand">
+          <Logo />
+          <div>
+            <h1>InstaAudit</h1>
+            <p className="brand-tagline">Who stopped following you</p>
+          </div>
+        </div>
 
-      <main>
+        <div className="sidebar-add">{addButtons}</div>
+
+        <section className="sidebar-section" aria-labelledby="snapshots-title">
+          <h2 id="snapshots-title" className="sidebar-label">
+            Snapshots
+            {snapshots.length > 0 && <span className="sidebar-count">{snapshots.length}</span>}
+          </h2>
+          <HistoryPanel
+            snapshots={snapshots}
+            aId={selection.aId}
+            bId={selection.bId}
+            onSelect={handleSelect}
+            onSelectPair={(aId, bId) => setSelection({ aId, bId })}
+            onDelete={handleDelete}
+          />
+        </section>
+
+        <footer className="sidebar-footer">
+          <button className="ghost" onClick={() => setHowToOpen(true)}>
+            <HelpIcon />
+            How to get your list
+          </button>
+          {snapshots.length > 0 && (
+            <button
+              className="ghost"
+              disabled={busy}
+              title="Download every snapshot as one file, to add on another computer"
+              onClick={() => exportHistory(snapshots)}
+            >
+              <DownloadIcon />
+              Export history
+            </button>
+          )}
+          <p className="privacy" title="Your lists are read in this browser and never uploaded">
+            <LockIcon />
+            Runs in your browser. Nothing is uploaded.
+          </p>
+        </footer>
+      </aside>
+
+      <main className="main">
+        {error && (
+          <div className="error-banner" role="alert">
+            {error}
+          </div>
+        )}
+
         {result && a && b ? (
-          <ResultsPanel result={result} a={a} b={b} />
+          <ResultsPanel
+            key={`${a.id}:${b.id}`}
+            result={result}
+            a={a}
+            b={b}
+            snapshots={snapshots}
+          />
+        ) : snapshots.length === 0 ? (
+          <section className="welcome" aria-labelledby="welcome-title">
+            <span className="welcome-icon">
+              <UploadIcon />
+            </span>
+            <h2 id="welcome-title">Start your follower history</h2>
+            <p className="welcome-lead">
+              Add a followers list now and another one later. InstaAudit shows who left, who
+              joined and who changed their handle in between. Drop .json, .csv or .txt files
+              anywhere on this page.
+            </p>
+            <div className="welcome-actions">
+              {addButtons}
+              <button className="ghost" onClick={() => setHowToOpen(true)}>
+                <HelpIcon />
+                How to get your list
+              </button>
+            </div>
+          </section>
         ) : (
-          <div className="empty-state">
-            <p className="empty-state-title">
-              {snapshots.length === 0
-                ? 'Nothing to compare yet'
-                : snapshots.length === 1
-                  ? 'One more to go'
-                  : 'Pick two snapshots'}
-            </p>
-            <p>
-              {snapshots.length === 0
-                ? 'Add a followers list to start your history.'
-                : snapshots.length === 1
+          <div className="results">
+            {snapshots.length === 1 && <TrendChart snapshots={snapshots} aId={null} bId={null} />}
+            <div className="empty-state">
+              <span className="empty-state-icon">
+                <CompareIcon />
+              </span>
+              <p className="empty-state-title">
+                {snapshots.length === 1 ? 'One more to go' : 'Pick two snapshots'}
+              </p>
+              <p>
+                {snapshots.length === 1
                   ? 'Add a second list to see who left and who joined between the two.'
-                  : 'Pick an A and a B snapshot above to compare them.'}
-            </p>
+                  : 'Choose an A and a B in the snapshot timeline to compare them.'}
+              </p>
+            </div>
           </div>
         )}
       </main>
+
+      {dragging && (
+        <div className="drop-overlay" aria-hidden="true">
+          <div className="drop-target">
+            <UploadIcon />
+            <p>{busy ? 'Drop to add these lists next' : 'Drop to add these lists'}</p>
+          </div>
+        </div>
+      )}
+
+      <ScriptPanel open={howToOpen} onClose={() => setHowToOpen(false)} />
     </div>
   )
 }
