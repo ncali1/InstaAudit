@@ -1473,6 +1473,32 @@ button.danger:hover:not(:disabled) {
   .search kbd {
     display: none;
   }
+
+  /* Room above and around the plot for what hangs outside it, since a scroller clips. */
+  .chart-scroll {
+    overflow-x: auto;
+    scroll-padding-inline: 64px;
+    margin: -80px -6px -4px;
+    padding: 80px 6px 4px;
+  }
+
+  .chart-body,
+  .chart-axis {
+    min-width: var(--touch-width);
+  }
+
+  /* The scale stays in view while the plot scrolls under it. */
+  .chart-grid span,
+  .chart-grid.is-low span {
+    position: sticky;
+    inset: auto auto auto 0;
+    display: inline-block;
+    transform: translateY(calc(-100% - 3px));
+  }
+
+  .chart-grid.is-low span {
+    transform: translateY(3px);
+  }
 }
 
 @media (max-width: 600px) {
