@@ -1,10 +1,20 @@
-import { useMemo, useRef, useState, type CSSProperties, type JSX, type KeyboardEvent } from 'react'
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type JSX,
+  type KeyboardEvent
+} from 'react'
 import type { Account, CompareResult, Snapshot } from '@shared/types'
+import { createCopier, writeClipboard, type CopyState } from '@shared/copier'
 import { toCsv } from '@shared/csv'
+import { profileUrl } from '@shared/profile'
 import { downloadFile } from '../history'
 import { formatDay } from './HistoryPanel'
 import TrendChart from './TrendChart'
-import { CheckIcon, CopyIcon, DownloadIcon, ExternalIcon, SearchIcon } from './icons'
+import { CheckIcon, CloseIcon, CopyIcon, DownloadIcon, ExternalIcon, SearchIcon } from './icons'
 
 interface Props {
   result: CompareResult
@@ -42,26 +52,34 @@ function Avatar({ username }: { username: string }): JSX.Element {
   )
 }
 
-/** Copies one username; the icon turns into a check for a moment to confirm it. */
+/** Key of the "Copy list" button. Rows use `row:` keys, so the two cannot clash. */
+const LIST_KEY = 'list'
+
+/** Copies one username; the icon turns into a check, or a cross if the browser refused, for a
+ *  moment. */
 function CopyButton({
   username,
+  rowKey,
   copied,
   onCopy
 }: {
   username: string
-  copied: boolean
-  onCopy: () => void
+  rowKey: string
+  copied: CopyState | null
+  onCopy: (key: string, text: string) => void
 }): JSX.Element {
+  const key = `row:${rowKey}`
+  const ok = copied?.key === key ? copied.ok : null
   return (
     <button
       className="icon-button row-icon"
-      aria-label={copied ? `Copied @${username}` : `Copy @${username}`}
-      title={copied ? 'Copied' : 'Copy username'}
-      onClick={onCopy}
+      aria-label={`Copy @${username}`}
+      title={ok === null ? 'Copy username' : ok ? 'Copied' : 'Copy failed'}
+      onClick={() => onCopy(key, username)}
     >
-      <span className={`swap${copied ? ' is-done' : ''}`}>
+      <span className={`swap${ok === null ? '' : ok ? ' is-done' : ' is-done is-failed'}`}>
         <CopyIcon />
-        <CheckIcon />
+        {ok === false ? <CloseIcon /> : <CheckIcon />}
       </span>
     </button>
   )
@@ -71,7 +89,7 @@ function OpenLink({ account }: { account: Account }): JSX.Element {
   return (
     <a
       className="icon-button row-icon"
-      href={account.href}
+      href={profileUrl(account.username)}
       target="_blank"
       rel="noreferrer"
       aria-label={`Open @${account.username} on Instagram`}
@@ -99,8 +117,9 @@ function ResultsPanel({ result, a, b, snapshots }: Props): JSX.Element {
    *  sliding, because motion on a key press makes it feel slower than the key. */
   const [instant, setInstant] = useState(false)
   const [query, setQuery] = useState('')
-  const [copied, setCopied] = useState(false)
-  const [copiedKey, setCopiedKey] = useState<string | null>(null)
+  const [copied, setCopied] = useState<CopyState | null>(null)
+  const [copier] = useState(() => createCopier(writeClipboard, setCopied))
+  useEffect(() => copier.cancel, [copier])
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
 
   const q = query.trim().toLowerCase()
@@ -125,21 +144,14 @@ function ResultsPanel({ result, a, b, snapshots }: Props): JSX.Element {
         ? added.map((a) => a.username)
         : renamed.map((r) => `${r.before.username} -> ${r.after.username}`)
 
-  const copy = async (): Promise<void> => {
-    await navigator.clipboard.writeText(visibleUsernames.join('\n'))
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1500)
-  }
-
-  const copyUsername = async (rowKey: string, username: string): Promise<void> => {
-    await navigator.clipboard.writeText(username)
-    setCopiedKey(rowKey)
-    setTimeout(() => setCopiedKey((current) => (current === rowKey ? null : current)), 1500)
-  }
-
   /** Saves the list currently shown (after filtering) as a spreadsheet file. */
   const downloadCsv = (): void => {
-    const accountRow = (x: Account): (string | undefined)[] => [x.username, x.fullName, x.id, x.href]
+    const accountRow = (x: Account): (string | undefined)[] => [
+      x.username,
+      x.fullName,
+      x.id,
+      profileUrl(x.username)
+    ]
     const csv =
       tab === 'renamed'
         ? toCsv(
@@ -169,6 +181,7 @@ function ResultsPanel({ result, a, b, snapshots }: Props): JSX.Element {
     tabRefs.current[next]?.focus()
   }
 
+  const listCopied = copied?.key === LIST_KEY ? copied.ok : null
   const rows = tab === 'missing' ? missing : tab === 'added' ? added : null
 
   return (
@@ -254,9 +267,12 @@ function ResultsPanel({ result, a, b, snapshots }: Props): JSX.Element {
           </label>
 
           <div className="list-actions">
-            <button disabled={visibleUsernames.length === 0} onClick={copy}>
-              {copied ? <CheckIcon /> : <CopyIcon />}
-              {copied ? 'Copied' : 'Copy list'}
+            <button
+              disabled={visibleUsernames.length === 0}
+              onClick={() => copier.copy(LIST_KEY, visibleUsernames.join('\n'))}
+            >
+              {listCopied === null ? <CopyIcon /> : listCopied ? <CheckIcon /> : <CloseIcon />}
+              {listCopied === null ? 'Copy list' : listCopied ? 'Copied' : 'Copy failed'}
             </button>
             <button disabled={visibleUsernames.length === 0} onClick={downloadCsv}>
               <DownloadIcon />
@@ -264,6 +280,13 @@ function ResultsPanel({ result, a, b, snapshots }: Props): JSX.Element {
             </button>
           </div>
         </div>
+
+        <p className="visually-hidden" role="status">
+          {copied !== null &&
+            (copied.ok
+              ? 'Copied'
+              : 'Copy failed. Allow clipboard access for this site and try again.')}
+        </p>
 
         <div id="account-panel" role="tabpanel" aria-labelledby={`tab-${tab}`}>
           <p className="tab-hint">
@@ -298,8 +321,9 @@ function ResultsPanel({ result, a, b, snapshots }: Props): JSX.Element {
                       <span className="row-actions">
                         <CopyButton
                           username={acc.username}
-                          copied={copiedKey === rowKey}
-                          onCopy={() => copyUsername(rowKey, acc.username)}
+                          rowKey={rowKey}
+                          copied={copied}
+                          onCopy={copier.copy}
                         />
                         <OpenLink account={acc} />
                       </span>
@@ -329,8 +353,9 @@ function ResultsPanel({ result, a, b, snapshots }: Props): JSX.Element {
                     <span className="row-actions">
                       <CopyButton
                         username={r.after.username}
-                        copied={copiedKey === rowKey}
-                        onCopy={() => copyUsername(rowKey, r.after.username)}
+                        rowKey={rowKey}
+                        copied={copied}
+                        onCopy={copier.copy}
                       />
                       <OpenLink account={r.after} />
                     </span>

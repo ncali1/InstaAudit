@@ -922,6 +922,10 @@ button.danger:hover:not(:disabled) {
   color: var(--success);
 }
 
+.swap.is-done.is-failed > .icon:last-child {
+  color: var(--danger);
+}
+
 /* ---------- empty states ---------- */
 
 .welcome {

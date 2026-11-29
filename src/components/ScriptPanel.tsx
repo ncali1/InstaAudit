@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type JSX } from 'react'
 import script from 'virtual:console-script'
+import { createCopier, writeClipboard, type CopyState } from '@shared/copier'
 import { CloseIcon } from './icons'
 
 interface Props {
@@ -12,7 +13,9 @@ interface Props {
  *  focus to the button that opened it, so none of that is rebuilt here. */
 function ScriptPanel({ open, onClose }: Props): JSX.Element {
   const ref = useRef<HTMLDialogElement>(null)
-  const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
+  const [copied, setCopied] = useState<CopyState | null>(null)
+  const [copier] = useState(() => createCopier(writeClipboard, setCopied, 2500))
+  useEffect(() => copier.cancel, [copier])
 
   useEffect(() => {
     const dialog = ref.current
@@ -20,16 +23,6 @@ function ScriptPanel({ open, onClose }: Props): JSX.Element {
     if (open && !dialog.open) dialog.showModal()
     if (!open && dialog.open) dialog.close()
   }, [open])
-
-  const copy = async (): Promise<void> => {
-    try {
-      await navigator.clipboard.writeText(script)
-      setStatus('copied')
-    } catch {
-      setStatus('failed')
-    }
-    setTimeout(() => setStatus('idle'), 2500)
-  }
 
   return (
     <dialog
@@ -55,12 +48,8 @@ function ScriptPanel({ open, onClose }: Props): JSX.Element {
             <span className="step-number">1</span>
             <div>
               <p className="step-title">Copy the script</p>
-              <button className="primary" onClick={copy}>
-                {status === 'copied'
-                  ? 'Copied'
-                  : status === 'failed'
-                    ? 'Copy failed'
-                    : 'Copy script'}
+              <button className="primary" onClick={() => copier.copy('script', script)}>
+                {copied === null ? 'Copy script' : copied.ok ? 'Copied' : 'Copy failed'}
               </button>
             </div>
           </li>

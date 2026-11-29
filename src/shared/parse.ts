@@ -1,4 +1,5 @@
 import type { Account, ListFormat } from './types'
+import { profileUrl } from './profile'
 
 export interface ParsedFile {
   format: ListFormat
@@ -45,7 +46,7 @@ function makeAccount(username: unknown, id?: unknown, fullName?: unknown): Accou
 
   const account: Account = {
     username: clean,
-    href: `https://www.instagram.com/${encodeURIComponent(clean)}/`
+    href: profileUrl(clean)
   }
   const cleanId = id === undefined || id === null ? '' : String(id).trim()
   if (cleanId) account.id = cleanId
