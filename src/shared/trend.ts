@@ -1,4 +1,5 @@
 import type { Snapshot } from './types'
+import { compareLists } from './compare'
 
 export interface TrendPoint {
   id: string
@@ -49,4 +50,41 @@ export function buildTrend(snapshots: Snapshot[]): Trend {
   const line = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x} ${p.y}`).join(' ')
   const area = `${line} L${points[last].x} 100 L${points[0].x} 100 Z`
   return { points, min, max, line, area }
+}
+
+/** Each snapshot's hit area, as percentages of the plot. Neighbours share the boundary halfway
+ *  between them and the outer two reach the edges, so no part of the plot is without one. */
+export function trendColumns(points: TrendPoint[]): { left: number; width: number }[] {
+  return points.map(({ x }, i) => {
+    const left = i === 0 ? 0 : (points[i - 1].x + x) / 2
+    const right = i === points.length - 1 ? 100 : (x + points[i + 1].x) / 2
+    return { left, width: right - left }
+  })
+}
+
+/** How wide the plot has to be for its narrowest column to span `target` pixels. */
+export function plotWidthFor(points: TrendPoint[], target: number): number {
+  const widths = trendColumns(points).map((c) => c.width)
+  return widths.length === 0 ? 0 : Math.ceil((target * 100) / Math.min(...widths))
+}
+
+export interface Delta {
+  previousId: string
+  gained: number
+  lost: number
+}
+
+/** What changed between each snapshot and the one before it, by snapshot id. The oldest snapshot
+ *  has nothing before it, so it has no entry. */
+export function buildDeltas(snapshots: Snapshot[]): Map<string, Delta> {
+  const map = new Map<string, Delta>()
+  for (let i = 1; i < snapshots.length; i++) {
+    const result = compareLists(snapshots[i - 1].accounts, snapshots[i].accounts)
+    map.set(snapshots[i].id, {
+      previousId: snapshots[i - 1].id,
+      gained: result.added.length,
+      lost: result.missing.length
+    })
+  }
+  return map
 }

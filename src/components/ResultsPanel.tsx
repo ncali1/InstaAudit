@@ -10,9 +10,12 @@ import {
 import type { Account, CompareResult, Snapshot } from '@shared/types'
 import { createCopier, writeClipboard, type CopyState } from '@shared/copier'
 import { toCsv } from '@shared/csv'
+import { identicon } from '@shared/field'
 import { profileUrl } from '@shared/profile'
+import type { Delta } from '@shared/trend'
 import { downloadFile } from '../history'
 import { formatDay } from './HistoryPanel'
+import SignalField from './SignalField'
 import TrendChart from './TrendChart'
 import { CheckIcon, CloseIcon, CopyIcon, DownloadIcon, ExternalIcon, SearchIcon } from './icons'
 
@@ -22,6 +25,8 @@ interface Props {
   b: Snapshot
   /** Every snapshot, oldest first, for the chart. */
   snapshots: Snapshot[]
+  deltas: Map<string, Delta>
+  onSelectPair: (aId: string, bId: string) => void
 }
 
 type Tab = 'missing' | 'renamed' | 'added'
@@ -39,16 +44,14 @@ function matches(account: Account, query: string): boolean {
   )
 }
 
-function plural(n: number, one: string, many: string): string {
-  return `${n.toLocaleString()} ${n === 1 ? one : many}`
-}
-
+/** A pattern drawn from the handle itself: Instagram is never contacted for a picture. */
 function Avatar({ username }: { username: string }): JSX.Element {
-  const initial = username.replace(/^[^a-z0-9]+/i, '').charAt(0) || username.charAt(0)
   return (
-    <span className="avatar" aria-hidden="true">
-      {initial.toUpperCase()}
-    </span>
+    <svg className="avatar" viewBox="-1 -1 7 7" aria-hidden="true">
+      {identicon(username).map(([x, y]) => (
+        <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" />
+      ))}
+    </svg>
   )
 }
 
@@ -109,9 +112,8 @@ function firstNonEmptyTab(result: CompareResult): Tab {
   return 'missing'
 }
 
-/** Rendered with a key per A/B pair, so picking another pair starts fresh: first non-empty tab,
- *  no filter. */
-function ResultsPanel({ result, a, b, snapshots }: Props): JSX.Element {
+/** Picking another pair starts fresh: first non-empty tab, no filter. */
+function ResultsPanel({ result, a, b, snapshots, deltas, onSelectPair }: Props): JSX.Element {
   const [tab, setTab] = useState<Tab>(() => firstNonEmptyTab(result))
   /** True when the last tab change came from the keyboard: the indicator jumps instead of
    *  sliding, because motion on a key press makes it feel slower than the key. */
@@ -119,8 +121,34 @@ function ResultsPanel({ result, a, b, snapshots }: Props): JSX.Element {
   const [query, setQuery] = useState('')
   const [copied, setCopied] = useState<CopyState | null>(null)
   const [copier] = useState(() => createCopier(writeClipboard, setCopied))
-  useEffect(() => copier.cancel, [copier])
+  /** Reset here rather than with a key per pair: a key would remount the chart, and a keyboard
+   *  user choosing a point on it would lose their place. */
+  const pair = `${a.id}:${b.id}`
+  const [shownPair, setShownPair] = useState(pair)
+  if (pair !== shownPair) {
+    setShownPair(pair)
+    setTab(firstNonEmptyTab(result))
+    setInstant(true)
+    setQuery('')
+    setCopied(null)
+  }
+  // A copy still under way belongs to the pair it was started from.
+  useEffect(() => copier.cancel, [copier, pair])
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const searchRef = useRef<HTMLInputElement>(null)
+
+  /** "/" jumps to the filter, unless the key is being typed into something or a dialog is open. */
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent): void => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.target instanceof Element && e.target.closest('input, textarea, dialog')) return
+      if (document.querySelector('dialog[open]')) return
+      e.preventDefault()
+      searchRef.current?.focus()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   const q = query.trim().toLowerCase()
   const missing = useMemo(() => result.missing.filter((a) => matches(a, q)), [result, q])
@@ -181,41 +209,67 @@ function ResultsPanel({ result, a, b, snapshots }: Props): JSX.Element {
     tabRefs.current[next]?.focus()
   }
 
+  // Rounded down, so a list that lost even one account never reads as 100%.
+  const kept =
+    a.accounts.length === 0
+      ? '—'
+      : `${(Math.floor((result.inBoth / a.accounts.length) * 1000) / 10).toLocaleString()}%`
+
   const listCopied = copied?.key === LIST_KEY ? copied.ok : null
   const rows = tab === 'missing' ? missing : tab === 'added' ? added : null
 
   return (
     <div className="results">
-      <header className="results-header">
-        <p className="eyebrow">
-          <span className="slot-tag">A</span>
-          {formatDay(a.loadedAt)}
-          <span className="eyebrow-arrow" aria-hidden="true">
-            →
-          </span>
-          <span className="slot-tag">B</span>
-          {formatDay(b.loadedAt)}
-        </p>
-        <h2 className="headline">
-          {counts.missing === 0 ? (
-            'No one left between these two lists'
-          ) : (
-            <>
-              <span className="headline-number tone-missing">
-                {counts.missing.toLocaleString()}
-              </span>{' '}
-              {counts.missing === 1 ? 'account' : 'accounts'} no longer in your list
-            </>
-          )}
-        </h2>
-        <p className="headline-sub">
-          {plural(counts.added, 'new follower', 'new followers')} ·{' '}
-          {plural(counts.renamed, 'rename', 'renames')} · {result.inBoth.toLocaleString()} in both
-          · A had {a.accounts.length.toLocaleString()}, B has {b.accounts.length.toLocaleString()}
-        </p>
-      </header>
+      <section className="panel hero" aria-label="Comparison">
+        <header className="results-header">
+          <p className="eyebrow">
+            <span className="slot-tag">A</span>
+            {formatDay(a.loadedAt)}
+            <span className="eyebrow-arrow" aria-hidden="true">
+              →
+            </span>
+            <span className="slot-tag">B</span>
+            {formatDay(b.loadedAt)}
+          </p>
+          <h2 className="headline">
+            {counts.missing === 0 ? (
+              'No one left between these two lists'
+            ) : (
+              <>
+                <span className="headline-number">{counts.missing.toLocaleString()}</span>
+                {counts.missing === 1 ? 'account' : 'accounts'} no longer in your list
+              </>
+            )}
+          </h2>
+          <dl className="readouts">
+            <div>
+              <dt>New</dt>
+              <dd>{counts.added.toLocaleString()}</dd>
+            </div>
+            <div>
+              <dt>Renamed</dt>
+              <dd>{counts.renamed.toLocaleString()}</dd>
+            </div>
+            <div>
+              <dt>Kept</dt>
+              <dd>{kept}</dd>
+            </div>
+          </dl>
+          <p className="headline-sub">
+            {result.inBoth.toLocaleString()} in both · A had {a.accounts.length.toLocaleString()},
+            B has {b.accounts.length.toLocaleString()}
+          </p>
+        </header>
+        <SignalField result={result} active={tab} onPick={(kind) => selectTab(kind, false)} />
+      </section>
 
-      <TrendChart snapshots={snapshots} aId={a.id} bId={b.id} />
+      <TrendChart
+        snapshots={snapshots}
+        deltas={deltas}
+        aId={a.id}
+        bId={b.id}
+        onSelectPair={onSelectPair}
+      />
 
       {!result.canDetectRenames && (
         <div className="notice">
@@ -225,7 +279,7 @@ function ResultsPanel({ result, a, b, snapshots }: Props): JSX.Element {
         </div>
       )}
 
-      <section className="list-card" aria-label="Accounts">
+      <section className="panel list-card" aria-label="Accounts">
         <div className="list-toolbar">
           <div
             className={`segmented${instant ? ' is-instant' : ''}`}
@@ -259,11 +313,13 @@ function ResultsPanel({ result, a, b, snapshots }: Props): JSX.Element {
             <SearchIcon />
             <span className="visually-hidden">Filter by username or name</span>
             <input
+              ref={searchRef}
               type="search"
               placeholder="Filter by username or name"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
+            <kbd aria-hidden="true">/</kbd>
           </label>
 
           <div className="list-actions">

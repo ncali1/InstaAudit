@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildTrend } from './trend'
+import { buildDeltas, buildTrend, plotWidthFor, trendColumns } from './trend'
 import type { Snapshot } from './types'
 
 const snap = (id: string, count: number): Snapshot => ({
@@ -49,5 +49,44 @@ describe('buildTrend', () => {
     const { line, area } = buildTrend([snap('1', 10), snap('2', 20)])
     expect(line).toBe('M4 86 L96 14')
     expect(area).toBe('M4 86 L96 14 L96 100 L4 100 Z')
+  })
+})
+
+describe('buildDeltas', () => {
+  it('reports what each snapshot gained and lost against the one before it', () => {
+    const deltas = buildDeltas([snap('1', 10), snap('2', 14), snap('3', 11)])
+    expect(deltas.get('2')).toEqual({ previousId: '1', gained: 4, lost: 0 })
+    expect(deltas.get('3')).toEqual({ previousId: '2', gained: 0, lost: 3 })
+  })
+
+  it('has no entry for the oldest snapshot', () => {
+    expect(buildDeltas([snap('1', 10)]).size).toBe(0)
+    expect(buildDeltas([]).size).toBe(0)
+  })
+})
+
+describe('trend columns', () => {
+  it.each([1, 2, 3, 8, 12, 60])('cover the plot from edge to edge with no gap or overlap, with %i points', (n) => {
+    const { points } = buildTrend(Array.from({ length: n }, (_, i) => snap(`s${i}`, i + 1)))
+    const columns = trendColumns(points)
+    columns.forEach((c, i) => {
+      expect(c.left).toBeLessThanOrEqual(points[i].x)
+      expect(c.left + c.width).toBeGreaterThanOrEqual(points[i].x)
+      const end = i === 0 ? 0 : columns[i - 1].left + columns[i - 1].width
+      expect(c.left).toBeCloseTo(end, 9)
+    })
+    expect(columns[n - 1].left + columns[n - 1].width).toBeCloseTo(100, 9)
+  })
+
+  it.each([1, 2, 6, 12, 60])('gives every column its target width, with %i points', (n) => {
+    const { points } = buildTrend(Array.from({ length: n }, (_, i) => snap(`s${i}`, i + 1)))
+    const plot = plotWidthFor(points, 44)
+    for (const c of trendColumns(points)) {
+      expect((c.width / 100) * plot).toBeGreaterThanOrEqual(43.999)
+    }
+  })
+
+  it('needs no room for an empty history', () => {
+    expect(plotWidthFor([], 44)).toBe(0)
   })
 })
