@@ -38,8 +38,12 @@ interface Props {
  *  one a full target scrolls sideways. */
 function TrendChart({ snapshots, deltas, aId, bId, onSelectPair }: Props): JSX.Element {
   const trend = useMemo(() => buildTrend(snapshots), [snapshots])
-  const [activeId, setActiveId] = useState<string | null>(null)
-  const [focusId, setFocusId] = useState<string | null>(null)
+  const [hoverId, setHoverId] = useState<string | null>(null)
+  /** The point with visible keyboard focus. Its details come back when the pointer leaves. */
+  const [focusedId, setFocusedId] = useState<string | null>(null)
+  /** The last point focused, which Tab returns to. */
+  const [tabStopId, setTabStopId] = useState<string | null>(null)
+  const activeId = hoverId ?? focusedId
   const columnRefs = useRef<(HTMLButtonElement | null)[]>([])
   const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -62,7 +66,7 @@ function TrendChart({ snapshots, deltas, aId, bId, onSelectPair }: Props): JSX.E
   const step = points.length > 1 ? points[1].x - points[0].x : 100
   const tabStop = Math.max(
     0,
-    points.findIndex((p) => p.id === (focusId ?? bId ?? latest?.id))
+    points.findIndex((p) => p.id === (tabStopId ?? bId ?? latest?.id))
   )
 
   const onKey = (e: KeyboardEvent, index: number): void => {
@@ -104,7 +108,7 @@ function TrendChart({ snapshots, deltas, aId, bId, onSelectPair }: Props): JSX.E
         className="chart-scroll"
         style={{ '--touch-width': `${plotWidthFor(points, TOUCH_TARGET)}px` } as CSSProperties}
       >
-        <div className="chart-body" onPointerLeave={() => setActiveId(null)}>
+        <div className="chart-body" onPointerLeave={() => setHoverId(null)}>
           <div className="chart-plot">
             {trend.max > trend.min && (
               <>
@@ -208,15 +212,23 @@ function TrendChart({ snapshots, deltas, aId, bId, onSelectPair }: Props): JSX.E
                       ? `, ${delta.gained} gained, ${delta.lost} lost. Compare with the one before`
                       : ', first snapshot')
                   }
-                  onPointerEnter={() => setActiveId(p.id)}
-                  onFocus={() => {
-                    setActiveId(p.id)
-                    setFocusId(p.id)
+                  onPointerEnter={() => setHoverId(p.id)}
+                  onFocus={(e) => {
+                    setTabStopId(p.id)
+                    if (!e.currentTarget.matches(':focus-visible')) return
+                    // Moving by key takes over from a pointer left resting on the chart.
+                    setHoverId(null)
+                    setFocusedId(p.id)
                   }}
-                  onBlur={() => setActiveId(null)}
+                  onBlur={() => {
+                    setHoverId(null)
+                    setFocusedId(null)
+                  }}
                   onKeyDown={(e) => onKey(e, i)}
                   onClick={(e) => {
                     reveal(e.currentTarget)
+                    // A finger has already left by now, so a tap shows the point's details here.
+                    setHoverId(p.id)
                     if (delta) onSelectPair(delta.previousId, p.id)
                   }}
                 />

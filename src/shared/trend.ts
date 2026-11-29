@@ -52,13 +52,13 @@ export function buildTrend(snapshots: Snapshot[]): Trend {
   return { points, min, max, line, area }
 }
 
-/** Each snapshot's hit area, as percentages of the plot: it reaches halfway to each neighbour, and
- *  no further than the edge of the plot. */
+/** Each snapshot's hit area, as percentages of the plot. Neighbours share the boundary halfway
+ *  between them and the outer two reach the edges, so no part of the plot is without one. */
 export function trendColumns(points: TrendPoint[]): { left: number; width: number }[] {
-  const step = points.length > 1 ? points[1].x - points[0].x : 100
-  return points.map(({ x }) => {
-    const left = Math.max(0, x - step / 2)
-    return { left, width: Math.min(100, x + step / 2) - left }
+  return points.map(({ x }, i) => {
+    const left = i === 0 ? 0 : (points[i - 1].x + x) / 2
+    const right = i === points.length - 1 ? 100 : (x + points[i + 1].x) / 2
+    return { left, width: right - left }
   })
 }
 

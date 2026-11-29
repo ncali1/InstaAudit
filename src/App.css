@@ -1473,7 +1473,11 @@ button.danger:hover:not(:disabled) {
   .search kbd {
     display: none;
   }
+}
 
+/* Any touchscreen, including a laptop's beside its trackpad: nothing here changes unless the history
+   is too long for the plot. */
+@media (any-pointer: coarse), (max-width: 600px) {
   /* Room above and around the plot for what hangs outside it, since a scroller clips. */
   .chart-scroll {
     overflow-x: auto;
