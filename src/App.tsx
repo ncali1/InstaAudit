@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type JSX } from 'react'
 import type { Slot, Snapshot } from '@shared/types'
 import { compareLists } from '@shared/compare'
+import { createDragTracker, hasFiles } from '@shared/drag'
 import { guessFormat } from '@shared/parse'
+import { createQueue } from '@shared/queue'
 import { mergeSnapshots, snapshotsFromFile } from '@shared/snapshot'
 import { deleteSnapshot, exportHistory, loadSnapshots, saveSnapshots } from './history'
 import HistoryPanel from './components/HistoryPanel'
@@ -45,9 +47,15 @@ function App(): JSX.Element {
   const [howToOpen, setHowToOpen] = useState(false)
   const [dragging, setDragging] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
-  /** dragenter and dragleave fire for every child the pointer crosses, so count them: the
-   *  overlay hides only when the drag has left the window entirely. */
-  const dragDepth = useRef(0)
+  const [drag] = useState(createDragTracker)
+  /** Files can be dropped while others are still being read, so batches wait their turn. Errors
+   *  clear when a run of batches starts, not between them, so no batch hides another's error. */
+  const [enqueue] = useState(() =>
+    createQueue((working) => {
+      setBusy(working)
+      if (working) setError(null)
+    })
+  )
 
   useEffect(() => {
     loadSnapshots()
@@ -66,38 +74,38 @@ function App(): JSX.Element {
   /** Parses the sources (nothing leaves the browser), adds what they hold to the history and
    *  selects the newest two snapshots. A source that fails is reported; the rest still load. */
   const add = useCallback(
-    async (sources: (() => Promise<{ fileName: string; content: string; date: Date }>)[]) => {
-      setError(null)
-      setBusy(true)
-      const incoming: Snapshot[] = []
-      const problems: string[] = []
-      for (const read of sources) {
-        try {
-          const { fileName, content, date } = await read()
-          incoming.push(...snapshotsFromFile(fileName, content, date))
-        } catch (err) {
-          problems.push(errorMessage(err))
+    (sources: (() => Promise<{ fileName: string; content: string; date: Date }>)[]) =>
+      enqueue(async () => {
+        const incoming: Snapshot[] = []
+        const problems: string[] = []
+        for (const read of sources) {
+          try {
+            const { fileName, content, date } = await read()
+            incoming.push(...snapshotsFromFile(fileName, content, date))
+          } catch (err) {
+            problems.push(errorMessage(err))
+          }
         }
-      }
-      if (incoming.length > 0) {
-        try {
-          await saveSnapshots(incoming)
-        } catch {
-          problems.push(
-            'The new snapshots are loaded, but this browser would not save them, so they will ' +
-              'be gone when you close the page.'
-          )
+        if (incoming.length > 0) {
+          try {
+            await saveSnapshots(incoming)
+          } catch {
+            problems.push(
+              'The new snapshots are loaded, but this browser would not save them, so they will ' +
+                'be gone when you close the page.'
+            )
+          }
+          setSnapshots((current) => {
+            const merged = mergeSnapshots(current, incoming)
+            setSelection(latestPair(merged))
+            return merged
+          })
         }
-        setSnapshots((current) => {
-          const merged = mergeSnapshots(current, incoming)
-          setSelection(latestPair(merged))
-          return merged
-        })
-      }
-      if (problems.length > 0) setError(problems.join(' '))
-      setBusy(false)
-    },
-    []
+        if (problems.length > 0) {
+          setError((current) => [...(current ? [current] : []), ...problems].join(' '))
+        }
+      }),
+    [enqueue]
   )
 
   const handleFiles = useCallback(
@@ -161,7 +169,7 @@ function App(): JSX.Element {
   const result = useMemo(() => (a && b ? compareLists(a.accounts, b.accounts) : null), [a, b])
 
   const pickFiles = (): void => inputRef.current?.click()
-  const hasFiles = (e: DragEvent): boolean => e.dataTransfer.types.includes('Files')
+  const dragsFiles = (e: DragEvent): boolean => hasFiles(e.dataTransfer.types)
 
   const addButtons = (
     <>
@@ -180,25 +188,22 @@ function App(): JSX.Element {
     <div
       className="shell"
       onDragEnter={(e) => {
-        if (!hasFiles(e)) return
-        dragDepth.current += 1
-        if (!busy) setDragging(true)
+        if (!dragsFiles(e)) return
+        setDragging(drag.enter())
       }}
       onDragOver={(e) => {
-        if (hasFiles(e)) e.preventDefault()
+        if (dragsFiles(e)) e.preventDefault()
       }}
       onDragLeave={(e) => {
-        if (!hasFiles(e)) return
-        dragDepth.current = Math.max(0, dragDepth.current - 1)
-        if (dragDepth.current === 0) setDragging(false)
+        if (!dragsFiles(e)) return
+        setDragging(drag.leave())
       }}
       onDrop={(e) => {
-        if (!hasFiles(e)) return
+        if (!dragsFiles(e)) return
         e.preventDefault()
-        dragDepth.current = 0
-        setDragging(false)
+        setDragging(drag.drop())
         const files = [...e.dataTransfer.files]
-        if (files.length > 0 && !busy) handleFiles(files)
+        if (files.length > 0) handleFiles(files)
       }}
     >
       <input
@@ -322,7 +327,7 @@ function App(): JSX.Element {
         <div className="drop-overlay" aria-hidden="true">
           <div className="drop-target">
             <UploadIcon />
-            <p>Drop to add these lists</p>
+            <p>{busy ? 'Drop to add these lists next' : 'Drop to add these lists'}</p>
           </div>
         </div>
       )}
