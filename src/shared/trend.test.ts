@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildTrend } from './trend'
+import { buildDeltas, buildTrend } from './trend'
 import type { Snapshot } from './types'
 
 const snap = (id: string, count: number): Snapshot => ({
@@ -49,5 +49,18 @@ describe('buildTrend', () => {
     const { line, area } = buildTrend([snap('1', 10), snap('2', 20)])
     expect(line).toBe('M4 86 L96 14')
     expect(area).toBe('M4 86 L96 14 L96 100 L4 100 Z')
+  })
+})
+
+describe('buildDeltas', () => {
+  it('reports what each snapshot gained and lost against the one before it', () => {
+    const deltas = buildDeltas([snap('1', 10), snap('2', 14), snap('3', 11)])
+    expect(deltas.get('2')).toEqual({ previousId: '1', gained: 4, lost: 0 })
+    expect(deltas.get('3')).toEqual({ previousId: '2', gained: 0, lost: 3 })
+  })
+
+  it('has no entry for the oldest snapshot', () => {
+    expect(buildDeltas([snap('1', 10)]).size).toBe(0)
+    expect(buildDeltas([]).size).toBe(0)
   })
 })

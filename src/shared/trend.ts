@@ -1,4 +1,5 @@
 import type { Snapshot } from './types'
+import { compareLists } from './compare'
 
 export interface TrendPoint {
   id: string
@@ -49,4 +50,25 @@ export function buildTrend(snapshots: Snapshot[]): Trend {
   const line = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x} ${p.y}`).join(' ')
   const area = `${line} L${points[last].x} 100 L${points[0].x} 100 Z`
   return { points, min, max, line, area }
+}
+
+export interface Delta {
+  previousId: string
+  gained: number
+  lost: number
+}
+
+/** What changed between each snapshot and the one before it, by snapshot id. The oldest snapshot
+ *  has nothing before it, so it has no entry. */
+export function buildDeltas(snapshots: Snapshot[]): Map<string, Delta> {
+  const map = new Map<string, Delta>()
+  for (let i = 1; i < snapshots.length; i++) {
+    const result = compareLists(snapshots[i - 1].accounts, snapshots[i].accounts)
+    map.set(snapshots[i].id, {
+      previousId: snapshots[i - 1].id,
+      gained: result.added.length,
+      lost: result.missing.length
+    })
+  }
+  return map
 }
