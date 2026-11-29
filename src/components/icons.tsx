@@ -11,9 +11,9 @@ const stroke = {
 export function Logo(): JSX.Element {
   return (
     <svg className="logo" viewBox="0 0 40 40" aria-hidden="true">
-      <rect width="40" height="40" rx="10" fill="#0d7480" />
-      <circle cx="18" cy="18" r="7.5" fill="none" stroke="#fff" strokeWidth="3" />
-      <path d="M24 24l6.5 6.5" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+      <rect width="40" height="40" rx="10" fill="#4a86ff" />
+      <circle cx="18" cy="18" r="7.5" fill="none" stroke="#030b1c" strokeWidth="3" />
+      <path d="M24 24l6.5 6.5" stroke="#030b1c" strokeWidth="3" strokeLinecap="round" />
     </svg>
   )
 }
