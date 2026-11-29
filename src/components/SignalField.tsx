@@ -1,6 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type JSX, type PointerEvent } from 'react'
 import type { CompareResult } from '@shared/types'
-import { buildField, fitGrid, type FieldCell, type Grid, type SignalKind } from '@shared/field'
+import {
+  buildField,
+  fitGrid,
+  type Field,
+  type FieldCell,
+  type Grid,
+  type SignalKind
+} from '@shared/field'
 
 type ChangeKind = Exclude<SignalKind, 'stayed'>
 
@@ -18,6 +25,12 @@ const LABEL: Record<SignalKind, string> = {
   missing: 'Not in B',
   renamed: 'Renamed',
   added: 'New in B'
+}
+
+interface Spot {
+  cell: FieldCell
+  x: number
+  y: number
 }
 
 const SWEEP_MS = 800
@@ -59,9 +72,19 @@ function SignalField({ result, active, onPick, decorative = false }: Props): JSX
   const gridRef = useRef<Grid>({ cols: 0, rows: 0, size: 0 })
   const originRef = useRef({ x: 0, y: 0 })
   const sweptRef = useRef<CompareResult | null>(null)
-  const [hover, setHover] = useState<{ cell: FieldCell; x: number; y: number } | null>(null)
+  const activeRef = useRef(active)
+  const redrawRef = useRef<() => void>(() => undefined)
+  const [spot, setSpot] = useState<(Spot & { field: Field }) | null>(null)
 
   const field = useMemo(() => buildField(result), [result])
+  /** A spot found on an earlier comparison's dots says nothing about these. */
+  const hover = spot?.field === field ? spot : null
+
+  // Kept apart from the drawing below, so a tab change redraws without restarting the sweep.
+  useEffect(() => {
+    activeRef.current = active
+    redrawRef.current()
+  }, [active])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -81,6 +104,7 @@ function SignalField({ result, active, onPick, decorative = false }: Props): JSX
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
       ctx.clearRect(0, 0, width, height)
 
+      const activeKind = activeRef.current
       const styles = getComputedStyle(canvas)
       const colour: Record<SignalKind, string> = {
         stayed: styles.getPropertyValue('--dot'),
@@ -94,6 +118,8 @@ function SignalField({ result, active, onPick, decorative = false }: Props): JSX
         y: (height - grid.rows * grid.size) / 2
       }
       gridRef.current = grid
+      // Nothing to draw, or nowhere to draw it.
+      if (grid.cols === 0) return
       originRef.current = origin
 
       const edge = width * progress
@@ -103,13 +129,14 @@ function SignalField({ result, active, onPick, decorative = false }: Props): JSX
         // Until the sweep reaches a dot it looks like any other account.
         const kind = x <= edge ? cell.kind : 'stayed'
         ctx.fillStyle = ctx.strokeStyle = colour[kind]
-        if (kind !== 'stayed' && kind === active) {
+        if (kind !== 'stayed' && kind === activeKind) {
           ctx.globalAlpha = 0.2
           ctx.beginPath()
           ctx.arc(x, y, grid.size * 0.75, 0, Math.PI * 2)
           ctx.fill()
         }
-        ctx.globalAlpha = kind === 'stayed' || active === null || kind === active ? 1 : 0.6
+        ctx.globalAlpha =
+          kind === 'stayed' || activeKind === null || kind === activeKind ? 1 : 0.6
         drawMark(ctx, kind, x, y, grid.size)
         ctx.globalAlpha = 1
       })
@@ -124,7 +151,8 @@ function SignalField({ result, active, onPick, decorative = false }: Props): JSX
     }
 
     // The sweep explains what the field is, so it runs once per comparison. A tab change or a
-    // resize redraws at once, and reduced motion goes straight to the finished picture.
+    // resize joins a running sweep or redraws at once, and reduced motion goes straight to the
+    // finished picture.
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let sweeping = sweptRef.current !== result && !still
     const start = performance.now()
@@ -144,18 +172,22 @@ function SignalField({ result, active, onPick, decorative = false }: Props): JSX
       draw(1)
     }
 
-    const observer = new ResizeObserver(() => {
+    redrawRef.current = () => {
       if (!sweeping) draw(1)
-      setHover(null)
+    }
+    const observer = new ResizeObserver(() => {
+      redrawRef.current()
+      setSpot(null)
     })
     observer.observe(canvas)
     return () => {
+      redrawRef.current = () => undefined
       cancelAnimationFrame(frame)
       observer.disconnect()
     }
-  }, [field, result, active])
+  }, [field, result])
 
-  const cellAt = (e: PointerEvent): { cell: FieldCell; x: number; y: number } | null => {
+  const cellAt = (e: PointerEvent): Spot | null => {
     const box = e.currentTarget.getBoundingClientRect()
     const { cols, size } = gridRef.current
     if (size === 0) return null
@@ -198,8 +230,11 @@ function SignalField({ result, active, onPick, decorative = false }: Props): JSX
           role="img"
           aria-label={`Every account in this comparison as a dot: ${summary}`}
           className={hover && hover.cell.kind !== 'stayed' ? 'is-pickable' : ''}
-          onPointerMove={(e) => setHover(cellAt(e))}
-          onPointerLeave={() => setHover(null)}
+          onPointerMove={(e) => {
+            const found = cellAt(e)
+            setSpot(found && { ...found, field })
+          }}
+          onPointerLeave={() => setSpot(null)}
           onPointerUp={(e) => {
             const kind = cellAt(e)?.cell.kind
             if (kind && kind !== 'stayed') onPick?.(kind)
