@@ -1176,6 +1176,31 @@ button.danger:hover:not(:disabled) {
   }
 }
 
+/* Every control outside running text gets a 44px target on touch, whatever the width: a phone held
+   sideways is wider than the narrow layout. */
+@media (pointer: coarse), (max-width: 600px) {
+  button,
+  a.button,
+  .search input,
+  .list-actions button,
+  .segment,
+  .segment:hover:not(:disabled),
+  .delta,
+  .slot-toggle button,
+  .icon-button,
+  .timeline .delete-button,
+  button.danger,
+  .welcome-actions button {
+    min-height: 44px;
+  }
+
+  .slot-toggle button,
+  .icon-button,
+  .timeline .delete-button {
+    width: 44px;
+  }
+}
+
 @media (max-width: 600px) {
   .sidebar {
     padding: 18px 14px 14px;
@@ -1196,28 +1221,6 @@ button.danger:hover:not(:disabled) {
 
   .welcome h2 {
     font-size: 23px;
-  }
-
-  /* Every control outside running text gets a 44px target on touch. */
-  button,
-  a.button,
-  .search input,
-  .list-actions button,
-  .segment,
-  .segment:hover:not(:disabled),
-  .delta,
-  .slot-toggle button,
-  .icon-button,
-  .timeline .delete-button,
-  button.danger,
-  .welcome-actions button {
-    min-height: 44px;
-  }
-
-  .slot-toggle button,
-  .icon-button,
-  .timeline .delete-button {
-    width: 44px;
   }
 
   .segmented {
