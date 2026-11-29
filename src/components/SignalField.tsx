@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type JSX, type PointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type JSX, type MouseEvent } from 'react'
 import type { CompareResult } from '@shared/types'
 import {
   buildField,
@@ -187,7 +187,7 @@ function SignalField({ result, active, onPick, decorative = false }: Props): JSX
     }
   }, [field, result])
 
-  const cellAt = (e: PointerEvent): Spot | null => {
+  const cellAt = (e: MouseEvent): Spot | null => {
     const box = e.currentTarget.getBoundingClientRect()
     const { cols, size } = gridRef.current
     if (size === 0) return null
@@ -235,7 +235,8 @@ function SignalField({ result, active, onPick, decorative = false }: Props): JSX
             setSpot(found && { ...found, field })
           }}
           onPointerLeave={() => setSpot(null)}
-          onPointerUp={(e) => {
+          // Not pointerup: a touch drag that happens to end on a dot is not a pick.
+          onClick={(e) => {
             const kind = cellAt(e)?.cell.kind
             if (kind && kind !== 'stayed') onPick?.(kind)
           }}
