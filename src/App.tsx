@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type JSX } from 'react'
-import type { Slot, Snapshot } from '@shared/types'
+import type { CompareResult, Slot, Snapshot } from '@shared/types'
 import { compareLists } from '@shared/compare'
 import { createDragTracker, hasFiles } from '@shared/drag'
 import { guessFormat } from '@shared/parse'
 import { createQueue } from '@shared/queue'
+import { buildDeltas } from '@shared/trend'
 import { mergeSnapshots, snapshotsFromFile } from '@shared/snapshot'
 import { deleteSnapshot, exportHistory, loadSnapshots, saveSnapshots } from './history'
 import HistoryPanel from './components/HistoryPanel'
 import ResultsPanel from './components/ResultsPanel'
 import ScriptPanel from './components/ScriptPanel'
+import SignalField from './components/SignalField'
 import TrendChart from './components/TrendChart'
 import {
   CompareIcon,
@@ -25,6 +27,19 @@ import './App.css'
 function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err)
 }
+
+/** A made-up comparison for the welcome screen's background. It is never shown as data. */
+const DEMO: CompareResult = (() => {
+  const accounts = (n: number): { username: string; href: string }[] =>
+    Array.from({ length: n }, (_, i) => ({ username: String(i), href: '' }))
+  return {
+    missing: accounts(16),
+    renamed: accounts(7).map((x) => ({ before: x, after: x })),
+    added: accounts(22),
+    inBoth: 640,
+    canDetectRenames: true
+  }
+})()
 
 interface Selection {
   aId: string | null
@@ -168,6 +183,9 @@ function App(): JSX.Element {
   const b = snapshots.find((s) => s.id === selection.bId) ?? null
   const result = useMemo(() => (a && b ? compareLists(a.accounts, b.accounts) : null), [a, b])
 
+  const deltas = useMemo(() => buildDeltas(snapshots), [snapshots])
+  const selectPair = useCallback((aId: string, bId: string) => setSelection({ aId, bId }), [])
+
   const pickFiles = (): void => inputRef.current?.click()
   const dragsFiles = (e: DragEvent): boolean => hasFiles(e.dataTransfer.types)
 
@@ -238,10 +256,11 @@ function App(): JSX.Element {
           </h2>
           <HistoryPanel
             snapshots={snapshots}
+            deltas={deltas}
             aId={selection.aId}
             bId={selection.bId}
             onSelect={handleSelect}
-            onSelectPair={(aId, bId) => setSelection({ aId, bId })}
+            onSelectPair={selectPair}
             onDelete={handleDelete}
           />
         </section>
@@ -278,17 +297,16 @@ function App(): JSX.Element {
 
         {result && a && b ? (
           <ResultsPanel
-            key={`${a.id}:${b.id}`}
             result={result}
             a={a}
             b={b}
             snapshots={snapshots}
+            deltas={deltas}
+            onSelectPair={selectPair}
           />
         ) : snapshots.length === 0 ? (
-          <section className="welcome" aria-labelledby="welcome-title">
-            <span className="welcome-icon">
-              <UploadIcon />
-            </span>
+          <section className="panel welcome" aria-labelledby="welcome-title">
+            <SignalField result={DEMO} active={null} decorative />
             <h2 id="welcome-title">Start your follower history</h2>
             <p className="welcome-lead">
               Add a followers list now and another one later. InstaAudit shows who left, who
@@ -305,7 +323,15 @@ function App(): JSX.Element {
           </section>
         ) : (
           <div className="results">
-            {snapshots.length === 1 && <TrendChart snapshots={snapshots} aId={null} bId={null} />}
+            {snapshots.length === 1 && (
+              <TrendChart
+                snapshots={snapshots}
+                deltas={deltas}
+                aId={null}
+                bId={null}
+                onSelectPair={selectPair}
+              />
+            )}
             <div className="empty-state">
               <span className="empty-state-icon">
                 <CompareIcon />

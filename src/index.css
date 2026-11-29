@@ -16,27 +16,29 @@
   font-display: swap;
 }
 
-/* Palette "cool-white-slate": off-white ground, slate ink, one teal accent. Red, amber and green
-   are reserved for what the data means (left, renamed, joined), never decoration. */
+/* One dark scheme: an instrument panel. Electric blue is for controls and the trend line. Coral,
+   amber and aqua are reserved for what the data means (gone, renamed, new); the set was checked
+   for colour-blind separation against --surface, and each also has its own shape in the field. */
 :root {
-  --bg: #f7f9fa;
-  --surface: #ffffff;
-  --surface-2: #ecf0f2;
-  --text: #1f3038;
-  --text-muted: #5d6b72;
-  --border: #dde4e7;
-  --border-strong: #c3ced3;
-  --accent: #0d7480;
-  --accent-soft: #e0f0f1;
-  --accent-text: #ffffff;
-  --danger: #b8303c;
-  --danger-soft: #fbecee;
-  --warn: #975409;
-  --warn-soft: #fbf1df;
-  --success: #1b7343;
-  --success-soft: #e4f3ea;
-  --shadow: 0 1px 2px rgba(31, 48, 56, 0.05);
-  --shadow-raised: 0 8px 24px rgba(31, 48, 56, 0.08);
+  --bg: #070b11;
+  --surface: #0d141b;
+  --surface-2: #141e28;
+  --text: #eaf1f6;
+  --text-muted: #8c9eac;
+  --border: #1c2934;
+  --border-strong: #2e4050;
+  --accent: #4a86ff;
+  --accent-soft: #10213f;
+  --accent-text: #030b1c;
+  --danger: #f0476a;
+  --danger-soft: #2a0f19;
+  --warn: #c78a00;
+  --warn-soft: #241a06;
+  --success: #00b3a4;
+  --success-soft: #06231f;
+  --dot: #33475a;
+  --sweep: rgba(74, 134, 255, 0.32);
+  --shadow-raised: 0 12px 32px rgba(0, 0, 0, 0.5);
 
   --font-text: 'Host Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
@@ -54,39 +56,7 @@
   --m-out: 120ms;
   --m-press: 120ms;
 
-  /* The sidebar is dark in both schemes: a fixed frame around the content. */
-  --side-bg: #11222a;
-  --side-surface: #1a2e36;
-  --side-line: #2a4049;
-  --side-text: #e6eef1;
-  --side-muted: #93a7ae;
-  --side-accent: #5cc3cc;
-
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0e171b;
-    --surface: #152127;
-    --surface-2: #1c2b32;
-    --text: #e6eef1;
-    --text-muted: #93a3aa;
-    --border: #25353d;
-    --border-strong: #35484f;
-    --accent: #4fb6c0;
-    --accent-soft: #123338;
-    --accent-text: #06242a;
-    --danger: #ff8a93;
-    --danger-soft: #3a1d22;
-    --warn: #f0b45c;
-    --warn-soft: #362a15;
-    --success: #6fd197;
-    --success-soft: #15301f;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-raised: 0 8px 24px rgba(0, 0, 0, 0.35);
-    color-scheme: dark;
-  }
+  color-scheme: dark;
 }
 
 * {
@@ -142,7 +112,8 @@ p {
 }
 
 h1,
-h2 {
+h2,
+h3 {
   margin: 0;
   font-weight: 600;
   letter-spacing: -0.02em;

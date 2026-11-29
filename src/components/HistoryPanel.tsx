@@ -1,11 +1,12 @@
 import { useMemo, useState, type JSX } from 'react'
 import type { Slot, Snapshot } from '@shared/types'
-import { compareLists } from '@shared/compare'
+import type { Delta } from '@shared/trend'
 import { CloseIcon } from './icons'
 
 interface Props {
   /** Oldest first. */
   snapshots: Snapshot[]
+  deltas: Map<string, Delta>
   aId: string | null
   bId: string | null
   onSelect: (slot: Slot, id: string) => void
@@ -21,16 +22,11 @@ export function formatDay(iso: string): string {
   })
 }
 
-interface Delta {
-  previousId: string
-  gained: number
-  lost: number
-}
-
 /** The snapshot history as a vertical timeline, newest at the top. The stretch between the two
  *  snapshots being compared is drawn in the accent colour along the line. */
 function HistoryPanel({
   snapshots,
+  deltas,
   aId,
   bId,
   onSelect,
@@ -38,20 +34,6 @@ function HistoryPanel({
   onDelete
 }: Props): JSX.Element {
   const [confirmId, setConfirmId] = useState<string | null>(null)
-
-  /** What changed between each snapshot and the one before it. */
-  const deltas = useMemo(() => {
-    const map = new Map<string, Delta>()
-    for (let i = 1; i < snapshots.length; i++) {
-      const result = compareLists(snapshots[i - 1].accounts, snapshots[i].accounts)
-      map.set(snapshots[i].id, {
-        previousId: snapshots[i - 1].id,
-        gained: result.added.length,
-        lost: result.missing.length
-      })
-    }
-    return map
-  }, [snapshots])
 
   /** Indexes (oldest first) of the two ends of the compared range, if both are picked. */
   const range = useMemo(() => {
