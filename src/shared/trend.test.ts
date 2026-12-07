@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildDeltas, buildTrend, plotWidthFor, trendColumns } from './trend'
+import { buildDeltas, buildTrend } from './trend'
 import type { Snapshot } from './types'
 
 const snap = (id: string, count: number): Snapshot => ({
@@ -62,31 +62,5 @@ describe('buildDeltas', () => {
   it('has no entry for the oldest snapshot', () => {
     expect(buildDeltas([snap('1', 10)]).size).toBe(0)
     expect(buildDeltas([]).size).toBe(0)
-  })
-})
-
-describe('trend columns', () => {
-  it.each([1, 2, 3, 8, 12, 60])('cover the plot from edge to edge with no gap or overlap, with %i points', (n) => {
-    const { points } = buildTrend(Array.from({ length: n }, (_, i) => snap(`s${i}`, i + 1)))
-    const columns = trendColumns(points)
-    columns.forEach((c, i) => {
-      expect(c.left).toBeLessThanOrEqual(points[i].x)
-      expect(c.left + c.width).toBeGreaterThanOrEqual(points[i].x)
-      const end = i === 0 ? 0 : columns[i - 1].left + columns[i - 1].width
-      expect(c.left).toBeCloseTo(end, 9)
-    })
-    expect(columns[n - 1].left + columns[n - 1].width).toBeCloseTo(100, 9)
-  })
-
-  it.each([1, 2, 6, 12, 60])('gives every column its target width, with %i points', (n) => {
-    const { points } = buildTrend(Array.from({ length: n }, (_, i) => snap(`s${i}`, i + 1)))
-    const plot = plotWidthFor(points, 44)
-    for (const c of trendColumns(points)) {
-      expect((c.width / 100) * plot).toBeGreaterThanOrEqual(43.999)
-    }
-  })
-
-  it('needs no room for an empty history', () => {
-    expect(plotWidthFor([], 44)).toBe(0)
   })
 })

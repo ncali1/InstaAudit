@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type JSX } from 'react'
-import type { CompareResult, Slot, Snapshot } from '@shared/types'
+import type { Slot, Snapshot } from '@shared/types'
 import { compareLists } from '@shared/compare'
 import { createDragTracker, hasFiles } from '@shared/drag'
 import { guessFormat } from '@shared/parse'
@@ -9,17 +9,18 @@ import { mergeSnapshots, snapshotsFromFile } from '@shared/snapshot'
 import { deleteSnapshot, exportHistory, loadSnapshots, saveSnapshots } from './history'
 import HistoryPanel from './components/HistoryPanel'
 import ResultsPanel from './components/ResultsPanel'
+import RouteMap from './components/RouteMap'
 import ScriptPanel from './components/ScriptPanel'
-import SignalField from './components/SignalField'
-import TrendChart from './components/TrendChart'
 import {
   CompareIcon,
   DownloadIcon,
   HelpIcon,
+  LineIcon,
   LockIcon,
   Logo,
   PasteIcon,
   PlusIcon,
+  StopsIcon,
   UploadIcon
 } from './components/icons'
 import './App.css'
@@ -28,18 +29,33 @@ function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err)
 }
 
-/** A made-up comparison for the welcome screen's background. It is never shown as data. */
-const DEMO: CompareResult = (() => {
-  const accounts = (n: number): { username: string; href: string }[] =>
-    Array.from({ length: n }, (_, i) => ({ username: String(i), href: '' }))
-  return {
-    missing: accounts(16),
-    renamed: accounts(7).map((x) => ({ before: x, after: x })),
-    added: accounts(22),
-    inBoth: 640,
-    canDetectRenames: true
-  }
-})()
+/** The welcome screen's picture: a line that has not been built yet, its stops still to come.
+ *  Decoration only; it shows no data. */
+function PlannedLine(): JSX.Element {
+  const stops = ['Today', 'Next week', 'In a month']
+  return (
+    <svg className="planned-line" viewBox="0 0 520 120" aria-hidden="true">
+      <path className="planned-track" d="M40 70 H180 L220 30 H480" />
+      <path className="planned-branch" d="M330 30 L360 60 H410" />
+      {[40, 220, 480].map((x, i) => (
+        <g key={x}>
+          <circle
+            className={i === 0 ? 'planned-stop is-first' : 'planned-stop'}
+            cx={x}
+            cy={i === 0 ? 70 : 30}
+            r={i === 0 ? 9 : 6}
+          />
+          <text className="planned-label" x={x} y={i === 0 ? 104 : 14}>
+            {stops[i]}
+          </text>
+        </g>
+      ))}
+    </svg>
+  )
+}
+
+/** Which half of the app a phone shows. A wide screen shows both side by side. */
+type View = 'compare' | 'snapshots'
 
 interface Selection {
   aId: string | null
@@ -61,6 +77,7 @@ function App(): JSX.Element {
   const [busy, setBusy] = useState(false)
   const [howToOpen, setHowToOpen] = useState(false)
   const [dragging, setDragging] = useState(false)
+  const [view, setView] = useState<View>('compare')
   const inputRef = useRef<HTMLInputElement>(null)
   const [drag] = useState(createDragTracker)
   /** Files can be dropped while others are still being read, so batches wait their turn. Errors
@@ -185,6 +202,14 @@ function App(): JSX.Element {
 
   const deltas = useMemo(() => buildDeltas(snapshots), [snapshots])
   const selectPair = useCallback((aId: string, bId: string) => setSelection({ aId, bId }), [])
+  /** On a phone, picking a pair from the snapshots list goes straight to the comparison. */
+  const selectPairAndShow = useCallback(
+    (aId: string, bId: string) => {
+      selectPair(aId, bId)
+      setView('compare')
+    },
+    [selectPair]
+  )
 
   const pickFiles = (): void => inputRef.current?.click()
   const dragsFiles = (e: DragEvent): boolean => hasFiles(e.dataTransfer.types)
@@ -204,7 +229,7 @@ function App(): JSX.Element {
 
   return (
     <div
-      className="shell"
+      className={`shell view-${view}`}
       onDragEnter={(e) => {
         if (!dragsFiles(e)) return
         setDragging(drag.enter())
@@ -238,7 +263,7 @@ function App(): JSX.Element {
         }}
       />
 
-      <aside className="sidebar">
+      <header className="topbar">
         <div className="brand">
           <Logo />
           <div>
@@ -246,30 +271,31 @@ function App(): JSX.Element {
             <p className="brand-tagline">Who stopped following you</p>
           </div>
         </div>
-
-        <div className="sidebar-add">{addButtons}</div>
-
-        <section className="sidebar-section" aria-labelledby="snapshots-title">
-          <h2 id="snapshots-title" className="sidebar-label">
-            Snapshots
-            {snapshots.length > 0 && <span className="sidebar-count">{snapshots.length}</span>}
-          </h2>
-          <HistoryPanel
-            snapshots={snapshots}
-            deltas={deltas}
-            aId={selection.aId}
-            bId={selection.bId}
-            onSelect={handleSelect}
-            onSelectPair={selectPair}
-            onDelete={handleDelete}
-          />
-        </section>
-
-        <footer className="sidebar-footer">
-          <button className="ghost" onClick={() => setHowToOpen(true)}>
+        <div className="topbar-actions">
+          <button className="ghost topbar-help" onClick={() => setHowToOpen(true)}>
             <HelpIcon />
             How to get your list
           </button>
+          {addButtons}
+        </div>
+      </header>
+
+      <aside className="rail" aria-labelledby="snapshots-title">
+        <h2 id="snapshots-title" className="sign-label rail-title">
+          Snapshots
+          {snapshots.length > 0 && <span className="rail-count">{snapshots.length}</span>}
+        </h2>
+        <HistoryPanel
+          snapshots={snapshots}
+          deltas={deltas}
+          aId={selection.aId}
+          bId={selection.bId}
+          onSelect={handleSelect}
+          onSelectPair={selectPairAndShow}
+          onDelete={handleDelete}
+        />
+
+        <footer className="rail-footer">
           {snapshots.length > 0 && (
             <button
               className="ghost"
@@ -306,12 +332,12 @@ function App(): JSX.Element {
           />
         ) : snapshots.length === 0 ? (
           <section className="panel welcome" aria-labelledby="welcome-title">
-            <SignalField result={DEMO} active={null} decorative />
-            <h2 id="welcome-title">Start your follower history</h2>
+            <PlannedLine />
+            <h2 id="welcome-title">Start your follower line</h2>
             <p className="welcome-lead">
-              Add a followers list now and another one later. InstaAudit shows who left, who
-              joined and who changed their handle in between. Drop .json, .csv or .txt files
-              anywhere on this page.
+              Add your followers list now and another one later. Each list becomes a station, and
+              InstaAudit shows who left, who joined and who changed their @handle between any two.
+              Drop .json, .csv or .txt files anywhere on this page.
             </p>
             <div className="welcome-actions">
               {addButtons}
@@ -320,11 +346,15 @@ function App(): JSX.Element {
                 How to get your list
               </button>
             </div>
+            <p className="privacy welcome-privacy">
+              <LockIcon />
+              Runs in your browser. Nothing is uploaded.
+            </p>
           </section>
         ) : (
           <div className="results">
             {snapshots.length === 1 && (
-              <TrendChart
+              <RouteMap
                 snapshots={snapshots}
                 deltas={deltas}
                 aId={null}
@@ -337,17 +367,45 @@ function App(): JSX.Element {
                 <CompareIcon />
               </span>
               <p className="empty-state-title">
-                {snapshots.length === 1 ? 'One more to go' : 'Pick two snapshots'}
+                {snapshots.length === 1 ? 'One more stop to go' : 'Pick two snapshots'}
               </p>
               <p>
                 {snapshots.length === 1
                   ? 'Add a second list to see who left and who joined between the two.'
-                  : 'Choose an A and a B in the snapshot timeline to compare them.'}
+                  : 'Choose an A and a B in your snapshots to compare them.'}
               </p>
             </div>
           </div>
         )}
       </main>
+
+      <nav className="tabbar" aria-label="Sections">
+        <button
+          className={view === 'compare' ? 'is-current' : ''}
+          aria-current={view === 'compare' ? 'page' : undefined}
+          onClick={() => setView('compare')}
+        >
+          <LineIcon />
+          Compare
+        </button>
+        <button
+          className={view === 'snapshots' ? 'is-current' : ''}
+          aria-current={view === 'snapshots' ? 'page' : undefined}
+          onClick={() => setView('snapshots')}
+        >
+          <StopsIcon />
+          Snapshots
+          {snapshots.length > 0 && <span className="tabbar-count">{snapshots.length}</span>}
+        </button>
+        <button disabled={busy} onClick={handlePaste}>
+          <PasteIcon />
+          Paste
+        </button>
+        <button className="tabbar-add" disabled={busy} onClick={pickFiles}>
+          <PlusIcon />
+          {busy ? 'Adding…' : 'Add list'}
+        </button>
+      </nav>
 
       {dragging && (
         <div className="drop-overlay" aria-hidden="true">

@@ -15,8 +15,7 @@ import { profileUrl } from '@shared/profile'
 import type { Delta } from '@shared/trend'
 import { downloadFile } from '../history'
 import { formatDay } from './HistoryPanel'
-import SignalField from './SignalField'
-import TrendChart from './TrendChart'
+import RouteMap from './RouteMap'
 import { CheckIcon, CloseIcon, CopyIcon, DownloadIcon, ExternalIcon, SearchIcon } from './icons'
 
 interface Props {
@@ -220,56 +219,59 @@ function ResultsPanel({ result, a, b, snapshots, deltas, onSelectPair }: Props):
 
   return (
     <div className="results">
-      <section className="panel hero" aria-label="Comparison">
-        <header className="results-header">
-          <p className="eyebrow">
-            <span className="slot-tag">A</span>
-            {formatDay(a.loadedAt)}
-            <span className="eyebrow-arrow" aria-hidden="true">
-              →
-            </span>
-            <span className="slot-tag">B</span>
-            {formatDay(b.loadedAt)}
-          </p>
-          <h2 className="headline">
-            {counts.missing === 0 ? (
-              'No one left between these two lists'
-            ) : (
-              <>
-                <span className="headline-number">{counts.missing.toLocaleString()}</span>
-                {counts.missing === 1 ? 'account' : 'accounts'} no longer in your list
-              </>
-            )}
-          </h2>
-          <dl className="readouts">
-            <div>
-              <dt>New</dt>
-              <dd>{counts.added.toLocaleString()}</dd>
-            </div>
-            <div>
-              <dt>Renamed</dt>
-              <dd>{counts.renamed.toLocaleString()}</dd>
-            </div>
-            <div>
-              <dt>Kept</dt>
-              <dd>{kept}</dd>
-            </div>
-          </dl>
-          <p className="headline-sub">
-            {result.inBoth.toLocaleString()} in both · A had {a.accounts.length.toLocaleString()},
-            B has {b.accounts.length.toLocaleString()}
-          </p>
-        </header>
-        <SignalField result={result} active={tab} onPick={(kind) => selectTab(kind, false)} />
-      </section>
-
-      <TrendChart
+      <RouteMap
         snapshots={snapshots}
         deltas={deltas}
         aId={a.id}
         bId={b.id}
         onSelectPair={onSelectPair}
       />
+
+      <section className="panel journey" aria-labelledby="journey-title">
+        <p className="journey-route">
+          <span className="journey-stop">
+            <span className="slot-tag">A</span>
+            {formatDay(a.loadedAt)}
+          </span>
+          <span className="journey-track" aria-hidden="true" />
+          <span className="journey-stop">
+            <span className="slot-tag">B</span>
+            {formatDay(b.loadedAt)}
+          </span>
+        </p>
+        <h2 id="journey-title" className="headline">
+          {counts.missing === 0 ? (
+            <span className="headline-calm">No one left between these two lists</span>
+          ) : (
+            <>
+              <span className="headline-number">{counts.missing.toLocaleString()}</span>
+              <span className="headline-words">
+                {counts.missing === 1 ? 'account' : 'accounts'} no longer in your list
+              </span>
+            </>
+          )}
+        </h2>
+        <div className="readouts">
+          {(['added', 'renamed'] as const).map((kind) => (
+            <button
+              key={kind}
+              className={`readout tone-${kind}${tab === kind ? ' is-current' : ''}`}
+              onClick={() => selectTab(kind, false)}
+            >
+              <span className="readout-label">{kind === 'added' ? 'New in B' : 'Renamed'}</span>
+              <span className="readout-value">{counts[kind].toLocaleString()}</span>
+            </button>
+          ))}
+          <div className="readout tone-kept">
+            <span className="readout-label">Kept</span>
+            <span className="readout-value">{kept}</span>
+          </div>
+        </div>
+        <p className="journey-sub">
+          {result.inBoth.toLocaleString()} in both · A had {a.accounts.length.toLocaleString()},
+          B has {b.accounts.length.toLocaleString()}
+        </p>
+      </section>
 
       {!result.canDetectRenames && (
         <div className="notice">

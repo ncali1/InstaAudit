@@ -1,0 +1,569 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T17:52:57+00:00",
+  "title": "Design System: InstaAudit",
+  "extensions": {
+    "colorMeta": {
+      "enamel": {
+        "role": "neutral",
+        "displayName": "Enamel",
+        "canonical": "oklch(19.6% 0.060 270.1)",
+        "tonalRamp": [
+          "#090b11",
+          "#1d2335",
+          "#353e5b",
+          "#515c7f",
+          "#727fa5",
+          "#98a4c6",
+          "#c1cae2",
+          "#ebeef7"
+        ]
+      },
+      "enamel-deep": {
+        "role": "neutral",
+        "displayName": "Deep Enamel",
+        "canonical": "oklch(16.4% 0.047 270.3)",
+        "tonalRamp": [
+          "#090b0f",
+          "#1f2331",
+          "#383f55",
+          "#545d78",
+          "#757f9c",
+          "#9ba4be",
+          "#c3cadd",
+          "#eceef5"
+        ]
+      },
+      "enamel-raised": {
+        "role": "neutral",
+        "displayName": "Raised Enamel",
+        "canonical": "oklch(23.9% 0.075 269.2)",
+        "tonalRamp": [
+          "#080b12",
+          "#1b2339",
+          "#323e61",
+          "#4d5c87",
+          "#6e7ead",
+          "#94a3ce",
+          "#bfcae8",
+          "#eaeef9"
+        ]
+      },
+      "enamel-high": {
+        "role": "neutral",
+        "displayName": "High Enamel",
+        "canonical": "oklch(28.6% 0.098 269.7)",
+        "tonalRamp": [
+          "#080b14",
+          "#192240",
+          "#2f3c6b",
+          "#485a94",
+          "#697dba",
+          "#90a3da",
+          "#bccaf1",
+          "#e9eefd"
+        ]
+      },
+      "porcelain": {
+        "role": "neutral",
+        "displayName": "Porcelain",
+        "canonical": "oklch(96.3% 0.012 96.4)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252420",
+          "#41403a",
+          "#5f5e56",
+          "#828078",
+          "#a6a59d",
+          "#cccac5",
+          "#efeeec"
+        ]
+      },
+      "porcelain-dim": {
+        "role": "neutral",
+        "displayName": "Dim Porcelain",
+        "canonical": "oklch(80.1% 0.044 272.2)",
+        "tonalRamp": [
+          "#0a0b0f",
+          "#202331",
+          "#393f53",
+          "#555c76",
+          "#777f9b",
+          "#9ca4bd",
+          "#c4cadc",
+          "#eceef5"
+        ]
+      },
+      "porcelain-faint": {
+        "role": "neutral",
+        "displayName": "Faint Porcelain",
+        "canonical": "oklch(64.2% 0.063 271.9)",
+        "tonalRamp": [
+          "#090b11",
+          "#1e2336",
+          "#363e5c",
+          "#515c81",
+          "#737ea6",
+          "#98a3c7",
+          "#c2cae3",
+          "#ebeef8"
+        ]
+      },
+      "cobalt": {
+        "role": "primary",
+        "displayName": "Cobalt Line",
+        "canonical": "oklch(61.6% 0.207 262.9)",
+        "tonalRamp": [
+          "#030a1d",
+          "#021b5d",
+          "#043299",
+          "#1750cd",
+          "#3976f8",
+          "#67a0ff",
+          "#a1caff",
+          "#dfefff"
+        ]
+      },
+      "cobalt-bright": {
+        "role": "primary",
+        "displayName": "Lit Cobalt",
+        "canonical": "oklch(70.1% 0.156 263.5)",
+        "tonalRamp": [
+          "#050b19",
+          "#0b204f",
+          "#193984",
+          "#2e57b2",
+          "#4f7cdb",
+          "#79a3f8",
+          "#accbff",
+          "#e3efff"
+        ]
+      },
+      "scarlet": {
+        "role": "secondary",
+        "displayName": "Departure Scarlet",
+        "canonical": "oklch(67.2% 0.216 22.3)",
+        "tonalRamp": [
+          "#1a0304",
+          "#510003",
+          "#860007",
+          "#b7001e",
+          "#e33041",
+          "#ff6c6e",
+          "#ffa9a5",
+          "#ffe3e1"
+        ]
+      },
+      "amber": {
+        "role": "tertiary",
+        "displayName": "Rename Amber",
+        "canonical": "oklch(84.6% 0.172 85.3)",
+        "tonalRamp": [
+          "#120a00",
+          "#391d00",
+          "#613400",
+          "#875000",
+          "#ad7400",
+          "#ce9c02",
+          "#e8c67c",
+          "#faedd4"
+        ]
+      },
+      "green": {
+        "role": "tertiary",
+        "displayName": "Arrival Green",
+        "canonical": "oklch(74.6% 0.181 152.3)",
+        "tonalRamp": [
+          "#000f04",
+          "#003104",
+          "#00540b",
+          "#007722",
+          "#009d46",
+          "#46c073",
+          "#94dfa9",
+          "#dcf6e2"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252420",
+          "#41403a",
+          "#5f5e56",
+          "#828078",
+          "#a6a59d",
+          "#cccac5",
+          "#efeeec"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Rule",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252420",
+          "#41403a",
+          "#5f5e56",
+          "#828078",
+          "#a6a59d",
+          "#cccac5",
+          "#efeeec"
+        ]
+      },
+      "cobalt-soft": {
+        "role": "primary",
+        "displayName": "Cobalt Wash",
+        "tonalRamp": [
+          "#030a1d",
+          "#021b5d",
+          "#043299",
+          "#1750cd",
+          "#3976f8",
+          "#67a0ff",
+          "#a1caff",
+          "#dfefff"
+        ]
+      },
+      "scarlet-soft": {
+        "role": "secondary",
+        "displayName": "Scarlet Wash",
+        "tonalRamp": [
+          "#1a0304",
+          "#510003",
+          "#860007",
+          "#b7001e",
+          "#e33041",
+          "#ff6c6e",
+          "#ffa9a5",
+          "#ffe3e1"
+        ]
+      },
+      "amber-soft": {
+        "role": "tertiary",
+        "displayName": "Amber Wash",
+        "tonalRamp": [
+          "#120a00",
+          "#391d00",
+          "#613400",
+          "#875000",
+          "#ad7400",
+          "#ce9c02",
+          "#e8c67c",
+          "#faedd4"
+        ]
+      },
+      "green-soft": {
+        "role": "tertiary",
+        "displayName": "Green Wash",
+        "tonalRamp": [
+          "#000f04",
+          "#003104",
+          "#00540b",
+          "#007722",
+          "#009d46",
+          "#46c073",
+          "#94dfa9",
+          "#dcf6e2"
+        ]
+      },
+      "signal-white": {
+        "role": "neutral",
+        "displayName": "Signal White",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252420",
+          "#41403a",
+          "#5f5e56",
+          "#828078",
+          "#a6a59d",
+          "#cccac5",
+          "#efeeec"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The departures count in the journey summary, in scarlet. One per screen."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The welcome statement, uppercase; a calmer 32-44px variant when nobody left."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Follower total atop the route map; readout values use the same voice at 30px."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Dialog headings, uppercase; 24px for empty-state titles and the drop target."
+      },
+      "station": {
+        "displayName": "Station",
+        "purpose": "Snapshot dates in the strip map, uppercase."
+      },
+      "sign-label": {
+        "displayName": "Sign label",
+        "purpose": "Section names as real h2 headings, uppercase, porcelain-dim."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default reading text with tabular numerals."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "The welcome lead paragraph, 58ch measure."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Button and tab labels."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Timestamps, file names, privacy line, readout labels."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Inline code only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-raised",
+        "value": "0 18px 40px rgba(2, 5, 18, 0.55), 0 2px 6px rgba(2, 5, 18, 0.4)",
+        "purpose": "Tooltips and the how-to dialog only; resting panels cast no shadow."
+      },
+      {
+        "name": "interchange-lift",
+        "value": "drop-shadow(0 2px 6px rgba(2, 5, 18, 0.6))",
+        "purpose": "Filter on A/B interchange rings so they sit above the route line."
+      },
+      {
+        "name": "dialog-scrim",
+        "value": "rgba(4, 7, 20, 0.72) + blur(4px)",
+        "purpose": "Backdrop behind the how-to dialog."
+      },
+      {
+        "name": "drop-scrim",
+        "value": "rgba(7, 12, 34, 0.78) + blur(6px)",
+        "purpose": "Full-screen file-drop overlay."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Ease-out for everything answering the user."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "Only for the selected stretch tracing across the route map."
+      },
+      {
+        "name": "m-in",
+        "value": "150ms",
+        "purpose": "Hover in."
+      },
+      {
+        "name": "m-out",
+        "value": "120ms",
+        "purpose": "Hover out and resting transitions."
+      },
+      {
+        "name": "m-press",
+        "value": "120ms",
+        "purpose": "Press scale to 0.97."
+      },
+      {
+        "name": "trace",
+        "value": "720ms ease-in-out",
+        "purpose": "Selected A-to-B stretch draws in via stroke-dashoffset."
+      },
+      {
+        "name": "extend",
+        "value": "320ms ease, 600ms delay",
+        "purpose": "Branches at B grow out once the trace arrives."
+      },
+      {
+        "name": "light-up",
+        "value": "240ms ease, 860ms delay",
+        "purpose": "Branch figures fade in last."
+      },
+      {
+        "name": "segment-slide",
+        "value": "260ms ease",
+        "purpose": "Segmented tab indicator slide and ink change."
+      },
+      {
+        "name": "rise",
+        "value": "220-240ms ease, from translateY(8px) scale(0.98)",
+        "purpose": "Dialog and drop target entrance."
+      },
+      {
+        "name": "arrive",
+        "value": "1.6s ease, branch +0.25s",
+        "purpose": "Welcome planned line drifts in once, then rests."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "color, background-color, border-color, opacity only",
+        "purpose": "Under prefers-reduced-motion everything that moves, draws or scales is off; the map shows settled."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow-desktop",
+        "value": "1180px"
+      },
+      {
+        "name": "phone",
+        "value": "900px"
+      },
+      {
+        "name": "small-phone",
+        "value": "420px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one cobalt action per view (Add list).",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg>Add list</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: var(--r-sm, 8px); border: 1px solid var(--cobalt-fill, #2f66e8); background: var(--cobalt-fill, #2f66e8); color: #fff; font-family: var(--font-text, Overpass, system-ui, sans-serif); font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color 120ms cubic-bezier(0.23,1,0.32,1), border-color 120ms cubic-bezier(0.23,1,0.32,1), transform 120ms cubic-bezier(0.23,1,0.32,1); } .ds-btn-primary:hover { background: var(--cobalt-fill-hover, #285bd8); border-color: var(--cobalt-fill-hover, #285bd8); transition-duration: 150ms; } .ds-btn-primary:active { transform: scale(0.97); } .ds-btn-primary:focus-visible { outline: 2px solid var(--cobalt-bright, #6b9bff); outline-offset: 2px; }"
+    },
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Raised enamel slab with a hairline edge (Paste, Copy list, CSV).",
+      "html": "<button class=\"ds-btn\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"/></svg>CSV</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: var(--r-sm, 8px); border: 1px solid var(--rule-strong, rgba(245,243,234,0.2)); background: var(--enamel-raised, #111b42); color: var(--porcelain, #f5f3ea); font-family: var(--font-text, Overpass, system-ui, sans-serif); font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color 120ms cubic-bezier(0.23,1,0.32,1), border-color 120ms cubic-bezier(0.23,1,0.32,1), transform 120ms cubic-bezier(0.23,1,0.32,1); } .ds-btn:hover { background: var(--enamel-high, #18245a); border-color: rgba(245,243,234,0.3); transition-duration: 150ms; } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 2px solid var(--cobalt-bright, #6b9bff); outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Quiet text action in dim porcelain (help, export history).",
+      "html": "<button class=\"ds-btn-ghost\">How to get your list</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 10px; border-radius: var(--r-sm, 8px); border: 1px solid transparent; background: transparent; color: var(--porcelain-dim, #b4bddb); font-family: var(--font-text, Overpass, system-ui, sans-serif); font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color 120ms cubic-bezier(0.23,1,0.32,1), color 120ms cubic-bezier(0.23,1,0.32,1); } .ds-btn-ghost:hover { background: var(--enamel-raised, #111b42); color: var(--porcelain, #f5f3ea); transition-duration: 150ms; } .ds-btn-ghost:focus-visible { outline: 2px solid var(--cobalt-bright, #6b9bff); outline-offset: 2px; }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "Deep enamel well with a / shortcut key; border lights cobalt on focus.",
+      "html": "<label class=\"ds-search\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><circle cx=\"11\" cy=\"11\" r=\"6\"/><path d=\"M20 20l-4.5-4.5\"/></svg><input placeholder=\"Filter by username or name\"><kbd class=\"ds-kbd\">/</kbd></label>",
+      "css": ".ds-search { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 12px; border-radius: var(--r-md, 12px); background: var(--enamel-deep, #070c22); border: 1px solid var(--rule, rgba(245,243,234,0.1)); color: var(--porcelain-faint, #7f8bb4); transition: border-color 120ms cubic-bezier(0.23,1,0.32,1); } .ds-search:focus-within { border-color: var(--cobalt-bright, #6b9bff); } .ds-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--porcelain, #f5f3ea); font: 15px var(--font-text, Overpass, system-ui, sans-serif); caret-color: var(--cobalt-bright, #6b9bff); } .ds-search input::placeholder { color: var(--porcelain-faint, #7f8bb4); } .ds-kbd { font-family: var(--font-sign, 'Sofia Sans Condensed', sans-serif); font-size: 13px; font-weight: 700; padding: 1px 7px; border-radius: 5px; border: 1px solid var(--rule-strong, rgba(245,243,234,0.2)); color: var(--porcelain-dim, #b4bddb); }"
+    },
+    {
+      "name": "Segmented Tabs",
+      "kind": "nav",
+      "refersTo": "segmented",
+      "description": "Result categories; the sliding slab carries a stroke of the current tab's ink.",
+      "html": "<div class=\"ds-seg\" role=\"tablist\" style=\"--index:0;--line:#ff4b55\"><span class=\"ds-seg-ind\"></span><button class=\"ds-seg-tab\" aria-selected=\"true\">Not in B <b style=\"color:#ff4b55\">16</b></button><button class=\"ds-seg-tab\">Renamed <b style=\"color:#ffc20e\">0</b></button><button class=\"ds-seg-tab\">New in B <b style=\"color:#2ecc71\">3</b></button></div>",
+      "css": ".ds-seg { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); padding: 4px; border-radius: var(--r-md, 12px); background: var(--enamel-deep, #070c22); border: 1px solid var(--rule, rgba(245,243,234,0.1)); min-width: 380px; } .ds-seg-ind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 3); border-radius: var(--r-sm, 8px); background: var(--enamel-high, #18245a); transform: translateX(calc(var(--index) * 100%)); transition: transform 260ms cubic-bezier(0.23,1,0.32,1); } .ds-seg-ind::after { content: ''; position: absolute; left: 50%; bottom: 4px; width: 28px; height: 3px; margin-left: -14px; border-radius: 2px; background: var(--line); } .ds-seg-tab { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 0 10px; border: 0; background: transparent; color: var(--porcelain-dim, #b4bddb); font: 600 14px var(--font-text, Overpass, system-ui, sans-serif); cursor: pointer; } .ds-seg-tab b { font-family: var(--font-sign, 'Sofia Sans Condensed', sans-serif); font-size: 16px; font-weight: 800; } .ds-seg-tab[aria-selected='true'], .ds-seg-tab:hover { color: var(--porcelain, #f5f3ea); } .ds-seg-tab:focus-visible { outline: 2px solid var(--cobalt-bright, #6b9bff); outline-offset: 2px; }"
+    },
+    {
+      "name": "Readout Legend",
+      "kind": "custom",
+      "refersTo": "readout",
+      "description": "Figures under strokes of their ink, split by hairlines; never stat cards.",
+      "html": "<div class=\"ds-readouts\"><button class=\"ds-readout\" style=\"--line:#2ecc71\"><span class=\"ds-readout-label\">New in B</span><span class=\"ds-readout-value\">3</span></button><button class=\"ds-readout\" style=\"--line:#ffc20e\"><span class=\"ds-readout-label\">Renamed</span><span class=\"ds-readout-value\">0</span></button><div class=\"ds-readout\" style=\"--line:#3d7bff\"><span class=\"ds-readout-label\">Kept</span><span class=\"ds-readout-value\">92.9%</span></div></div>",
+      "css": ".ds-readouts { display: grid; grid-template-columns: repeat(3, minmax(104px, auto)); color: var(--porcelain, #f5f3ea); } .ds-readout { display: grid; justify-items: start; gap: 6px; padding: 6px 20px 8px; border: 0; border-left: 1px solid var(--rule, rgba(245,243,234,0.1)); background: transparent; color: inherit; text-align: left; cursor: pointer; } .ds-readout:first-child { border-left: 0; padding-left: 0; } .ds-readout-label { display: inline-flex; align-items: center; gap: 8px; font: 600 13px var(--font-text, Overpass, system-ui, sans-serif); color: var(--porcelain-dim, #b4bddb); transition: color 120ms cubic-bezier(0.23,1,0.32,1); } .ds-readout-label::before { content: ''; width: 14px; height: 4px; border-radius: 2px; background: var(--line); } .ds-readout:hover .ds-readout-label { color: var(--porcelain, #f5f3ea); } .ds-readout-value { font-family: var(--font-sign, 'Sofia Sans Condensed', sans-serif); font-size: 30px; font-weight: 800; line-height: 1; } .ds-readout:focus-visible { outline: 2px solid var(--cobalt-bright, #6b9bff); outline-offset: 2px; }"
+    },
+    {
+      "name": "Route Map Segment",
+      "kind": "custom",
+      "refersTo": "route-map",
+      "description": "Signature: dim cobalt line bending at 45 degrees, lit A-to-B stretch, scarlet/green branches, ringed stations.",
+      "html": "<svg class=\"ds-route\" width=\"300\" height=\"120\" viewBox=\"0 0 300 120\"><path class=\"ds-line\" d=\"M30 50 L110 50 L130 70 L270 70\"/><path class=\"ds-lit\" d=\"M150 70 L270 70\"/><path class=\"ds-branch ds-new\" d=\"M270 70 l-10 -10 h-8\"/><path class=\"ds-branch ds-left\" d=\"M270 70 l-10 10 h-8\"/><text class=\"ds-bl ds-new-t\" x=\"246\" y=\"60\" text-anchor=\"end\">+3</text><text class=\"ds-bl ds-left-t\" x=\"246\" y=\"88\" text-anchor=\"end\">-16</text><circle class=\"ds-stn\" cx=\"30\" cy=\"50\" r=\"6\"/><circle class=\"ds-stn ds-ix\" cx=\"150\" cy=\"70\" r=\"10\"/><text class=\"ds-slot\" x=\"150\" y=\"75\">A</text><circle class=\"ds-stn ds-ix\" cx=\"270\" cy=\"70\" r=\"10\"/><text class=\"ds-slot\" x=\"270\" y=\"75\">B</text><text class=\"ds-date\" x=\"150\" y=\"110\">NOV 2</text><text class=\"ds-date\" x=\"270\" y=\"110\">DEC 6</text></svg>",
+      "css": ".ds-route { display: block; overflow: visible; background: var(--enamel, #0b1230); } .ds-line, .ds-lit, .ds-branch { fill: none; stroke-linecap: round; stroke-linejoin: round; } .ds-line { stroke: var(--cobalt, #3d7bff); stroke-width: 7; opacity: 0.32; } .ds-lit { stroke: var(--cobalt-bright, #6b9bff); stroke-width: 7; stroke-dasharray: 1; stroke-dashoffset: 1; animation: ds-trace 720ms cubic-bezier(0.65,0,0.35,1) forwards; } .ds-branch { stroke-width: 4; } .ds-new { stroke: var(--green, #2ecc71); } .ds-left { stroke: var(--scarlet, #ff4b55); } .ds-bl { font: 700 14px var(--font-sign, 'Sofia Sans Condensed', sans-serif); } .ds-new-t { fill: var(--green, #2ecc71); } .ds-left-t { fill: var(--scarlet, #ff4b55); } .ds-stn { fill: var(--enamel, #0b1230); stroke: var(--porcelain, #f5f3ea); stroke-width: 3; } .ds-ix { stroke-width: 3.5; filter: drop-shadow(0 2px 6px rgba(2,5,18,0.6)); } .ds-slot { fill: var(--porcelain, #f5f3ea); font: 800 14px var(--font-sign, 'Sofia Sans Condensed', sans-serif); text-anchor: middle; } .ds-date { fill: var(--porcelain, #f5f3ea); font: 600 13px var(--font-sign, 'Sofia Sans Condensed', sans-serif); letter-spacing: 0.06em; text-anchor: middle; } @keyframes ds-trace { to { stroke-dashoffset: 0; } } @media (prefers-reduced-motion: reduce) { .ds-lit { animation: none; stroke-dashoffset: 0; } }"
+    },
+    {
+      "name": "Snapshot Stop",
+      "kind": "card",
+      "refersTo": "timeline-item",
+      "description": "A strip-map stop: ringed dot on a cobalt bar, date sign, count, delta chip and A/B toggle.",
+      "html": "<div class=\"ds-stop\"><span class=\"ds-dot\">B</span><div class=\"ds-stop-body\"><div class=\"ds-stop-top\"><span class=\"ds-date-sign\">Dec 6, 2026</span><span class=\"ds-ab\"><button>A</button><button class=\"is-on\">B</button></span></div><div class=\"ds-meta\">215 followers</div><span class=\"ds-delta\"><span style=\"color:#2ecc71\">+3</span><span style=\"color:#ff4b55\">-16</span></span></div></div>",
+      "css": ".ds-stop { position: relative; padding: 0 0 14px 40px; color: var(--porcelain, #f5f3ea); font-family: var(--font-text, Overpass, system-ui, sans-serif); } .ds-stop::before { content: ''; position: absolute; left: 11px; top: 14px; bottom: -14px; width: 6px; border-radius: 3px; background: var(--cobalt-bright, #6b9bff); } .ds-dot { position: absolute; z-index: 1; left: 0; top: 2px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; border: 3.5px solid var(--porcelain, #f5f3ea); background: var(--enamel-deep, #070c22); font: 800 12px var(--font-sign, 'Sofia Sans Condensed', sans-serif); box-sizing: border-box; } .ds-stop-body { padding: 8px 10px 10px 12px; border-radius: var(--r-md, 12px); background: var(--enamel, #0b1230); border: 1px solid var(--rule, rgba(245,243,234,0.1)); } .ds-stop-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .ds-date-sign { font: 800 18px var(--font-sign, 'Sofia Sans Condensed', sans-serif); letter-spacing: 0.03em; text-transform: uppercase; } .ds-ab { display: inline-flex; padding: 2px; border-radius: var(--r-sm, 8px); background: var(--enamel-deep, #070c22); border: 1px solid var(--rule, rgba(245,243,234,0.1)); } .ds-ab button { min-height: 28px; width: 32px; border: 0; border-radius: 6px; background: transparent; color: var(--porcelain-faint, #7f8bb4); font: 800 14px var(--font-sign, 'Sofia Sans Condensed', sans-serif); cursor: pointer; } .ds-ab button.is-on { background: var(--cobalt-fill, #2f66e8); color: #fff; } .ds-ab button:focus-visible { outline: 2px solid var(--cobalt-bright, #6b9bff); outline-offset: 2px; } .ds-meta { margin-top: 2px; font-size: 13px; color: var(--porcelain-dim, #b4bddb); } .ds-delta { display: inline-flex; gap: 10px; margin-top: 6px; min-height: 30px; align-items: center; padding: 0 10px; border-radius: var(--r-sm, 8px); background: var(--enamel-deep, #070c22); border: 1px solid var(--rule, rgba(245,243,234,0.1)); font: 800 15px var(--font-sign, 'Sofia Sans Condensed', sans-serif); }"
+    },
+    {
+      "name": "Mobile Tab Bar",
+      "kind": "nav",
+      "refersTo": "tabbar-item",
+      "description": "Fixed bottom navigation on phones; current tab gains a lit cobalt stroke, Add is cobalt-filled.",
+      "html": "<nav class=\"ds-tabbar\"><button class=\"is-current\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 15h5l4-4h9\"/><circle cx=\"4\" cy=\"15\" r=\"1.6\"/><circle cx=\"12\" cy=\"11\" r=\"2.4\"/><circle cx=\"20\" cy=\"11\" r=\"1.6\"/></svg>Compare</button><button><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M7 4v16\"/><circle cx=\"7\" cy=\"6\" r=\"2\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/></svg>Snapshots</button><button><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 17v.01M10 9.5a2 2 0 1 1 3 1.7c-.6.4-1 .9-1 1.6\"/></svg>Help</button><button class=\"ds-add\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg>Add list</button></nav>",
+      "css": ".ds-tabbar { display: grid; grid-template-columns: 1fr 1fr 1fr 1.25fr; gap: 6px; padding: 8px 10px; background: rgba(7,12,34,0.92); backdrop-filter: blur(14px); border-top: 1px solid var(--rule, rgba(245,243,234,0.1)); } .ds-tabbar button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 54px; padding: 0 4px; border: 0; border-radius: var(--r-md, 12px); background: transparent; color: var(--porcelain-faint, #7f8bb4); font: 600 12px var(--font-text, Overpass, system-ui, sans-serif); cursor: pointer; } .ds-tabbar button.is-current { color: var(--porcelain, #f5f3ea); } .ds-tabbar button.is-current::after { content: ''; position: absolute; top: 2px; width: 26px; height: 4px; border-radius: 2px; background: var(--cobalt-bright, #6b9bff); } .ds-tabbar button.ds-add { background: var(--cobalt-fill, #2f66e8); color: #fff; } .ds-tabbar button:active { transform: scale(0.97); } .ds-tabbar button:focus-visible { outline: 2px solid var(--cobalt-bright, #6b9bff); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Midnight Transit Map",
+    "overview": "InstaAudit reads a follower history the way a rider reads a metro diagram at night. Each snapshot is a station; the follower count is a line that runs level and bends at exactly 45 degrees when it rises or falls; the accounts that left peel off as scarlet branches and the new ones climb away in green. The ground is deep enamel blue, the text is porcelain, and colour is never decoration: every saturated ink is a line with one job. The comparison between two stations, A and B, is the bright stretch of track that burns over the dim line, and the number of people who left is the biggest thing on the screen.\n\nThe density is that of an operating tool used weekly to monthly, often on a phone late at night: a sticky top bar, a strip map of snapshots in a left rail, the route map, a journey summary, and the account list, all as flat enamel panels separated by hairline porcelain rules. Type speaks in two voices. Signs and figures (station names, dates, counts, section names) are set in a condensed sans in caps, the way a transit system labels its stops; everything a person reads at length is set in a highway-signage humanist sans that holds up small.\n\nThe system is dark-only by brand commitment; there is no light theme and none should be drafted. It refuses the generic dark stat-card dashboard: numbers sit in a legend under strokes of their line's ink, not in boxed KPI tiles.",
+    "keyCharacteristics": [
+      "Enamel blue ground in four steps, porcelain text in three, hairline porcelain-alpha rules.",
+      "Four line inks with fixed jobs: cobalt (your line, every control and selection), scarlet (left), amber (renamed), green (new).",
+      "Condensed caps for signs and figures; humanist sans for reading; tabular numerals everywhere.",
+      "Stations are porcelain-ringed dots on enamel; A and B are larger interchange rings carrying their letter.",
+      "Lines only bend at 45 degrees; strokes have round caps and joins.",
+      "Motion traces the line: the selected stretch draws in from A to B, then the branches at B extend."
+    ],
+    "rules": [
+      {
+        "name": "The One Ink, One Job Rule",
+        "body": "Cobalt is you and your controls; scarlet is who left; amber is who renamed; green is who is new. An ink never borrows another's meaning, never appears as decoration, and no fifth saturated hue joins the set.",
+        "section": "colors"
+      },
+      {
+        "name": "The Not By Colour Alone Rule",
+        "body": "Left and new are told apart by more than red versus green: left branches drop below the line and carry a minus sign, new branches climb above it and carry a plus, and every readout and tab names its category in words.",
+        "section": "colors"
+      },
+      {
+        "name": "The Burning Segment Rule",
+        "body": "The cobalt line rests dim (32% opacity); only the stretch between A and B is drawn in `cobalt-bright` at full strength. One lit stretch per map.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sign and Script Rule",
+        "body": "Sofia Sans Condensed sets names of places and quantities: section signs, dates, counts, slot letters. Overpass sets sentences. A sentence is never set in the condensed face, and a headline figure is never set in Overpass.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Count Rule",
+        "body": "Numerals are tabular throughout (`font-variant-numeric: tabular-nums` on body) so counts and deltas line up across stations.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Not Shadow Rule",
+        "body": "Panels, rows, readouts and toolbars separate with 1px `rule` lines on stepped enamel. A box-shadow on a resting panel is wrong; only floating layers (tooltip, dialog) cast one.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep each line ink to its one job: cobalt for your line and every control or selection, scarlet for left, amber for renamed, green for new.",
+      "**Do** pair every scarlet/green distinction with position and sign: departures below the line with a minus, arrivals above with a plus, and the category named in words.",
+      "**Do** set station names, dates, counts and section signs in Sofia Sans Condensed (700\u2013800, caps for names), and all sentences in Overpass.",
+      "**Do** separate surfaces with 1px porcelain-alpha rules on stepped enamel (`enamel-deep` \u2192 `enamel` \u2192 `enamel-raised` \u2192 `enamel-high`).",
+      "**Do** draw lines with round caps and joins, and bend them only at 45 degrees.",
+      "**Do** mark A and B as porcelain interchange rings carrying their letter, and draw only the A-to-B stretch in `cobalt-bright`.",
+      "**Do** answer the user with ease-out motion (`cubic-bezier(0.23, 1, 0.32, 1)`, 150ms in / 120ms out, 0.97 press), and keep ease-in-out for the line tracing across the map.",
+      "**Do** keep colour and opacity changes under reduced motion while switching off everything that moves, draws or scales.",
+      "**Do** keep a 2px `cobalt-bright` focus outline with 2px offset on every interactive element."
+    ],
+    "donts": [
+      "**Don't** add a light theme or a theme toggle; the interface is dark-only.",
+      "**Don't** introduce a fifth saturated hue, or use a line ink as decoration, a gradient fill, or a background for a whole surface.",
+      "**Don't** put figures in boxed stat cards; readouts are a legend under strokes of their ink, split by hairlines.",
+      "**Don't** cast a box-shadow from a resting panel; shadows belong to tooltips and dialogs.",
+      "**Don't** set body text in the condensed face, or set text fainter than `porcelain-faint`.",
+      "**Don't** load fonts, images or scripts from another origin; type is self-hosted and avatars are identicons drawn locally.",
+      "**Don't** copy the white-on-cobalt or white-on-scarlet label pairing into new controls until its contrast is fixed."
+    ]
+  }
+}

@@ -1,91 +1,166 @@
 /* Self-hosted variable fonts (SIL Open Font License). Kept local so the page loads nothing from
-   another origin: the CSP allows only 'self', and the app promises it contacts no one. */
+   another origin: the CSP allows only 'self', and the app promises it contacts no one.
+   Overpass descends from highway signage and reads well small; Sofia Sans Condensed sets the
+   station names and figures, the way a transit diagram labels its stops. */
 @font-face {
-  font-family: 'Host Grotesk';
-  src: url('./assets/fonts/host-grotesk-latin-wght.woff2') format('woff2');
-  font-weight: 300 800;
-  font-style: normal;
+  font-family: 'Overpass';
+  src: url('./assets/fonts/overpass-latin.woff2') format('woff2');
+  font-weight: 100 900;
   font-display: swap;
+  /* Overpass's own metrics put its capitals above the middle of the line box, so every label sat
+     high in its button. These centre the cap height without changing the line height. */
+  ascent-override: 98%;
+  descent-override: 28%;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-
+@font-face {
+  font-family: 'Overpass';
+  src: url('./assets/fonts/overpass-latin-ext.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  ascent-override: 98%;
+  descent-override: 28%;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Sofia Sans Condensed';
+  src: url('./assets/fonts/sofia-sans-condensed-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Sofia Sans Condensed';
+  src: url('./assets/fonts/sofia-sans-condensed-latin-ext.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
 @font-face {
   font-family: 'JetBrains Mono';
   src: url('./assets/fonts/jetbrains-mono-latin-wght.woff2') format('woff2');
   font-weight: 100 800;
-  font-style: normal;
   font-display: swap;
 }
 
-/* One dark scheme: an instrument panel. Electric blue is for controls and the trend line. Coral,
-   amber and aqua are reserved for what the data means (gone, renamed, new); the set was checked
-   for colour-blind separation against --surface, and each also has its own shape in the field. */
+/* Midnight transit. The ground is enamel blue, text porcelain. Each line ink has one job and
+   never borrows another's: cobalt is your line and every control, scarlet is who left, amber
+   who renamed, green who is new. Left/new also differ by position (below/above the line) and
+   sign, so the pair never relies on red versus green alone. */
 :root {
-  --bg: #070b11;
-  --surface: #0d141b;
-  --surface-2: #141e28;
-  --text: #eaf1f6;
-  --text-muted: #8c9eac;
-  --border: #1c2934;
-  --border-strong: #2e4050;
-  --accent: #4a86ff;
-  --accent-soft: #10213f;
-  --accent-text: #030b1c;
-  --danger: #f0476a;
-  --danger-soft: #2a0f19;
-  --warn: #c78a00;
-  --warn-soft: #241a06;
-  --success: #00b3a4;
-  --success-soft: #06231f;
-  --dot: #33475a;
-  --sweep: rgba(74, 134, 255, 0.32);
-  --shadow-raised: 0 12px 32px rgba(0, 0, 0, 0.5);
+  --enamel: #0b1230;
+  --enamel-deep: #070c22;
+  --enamel-raised: #111b42;
+  --enamel-high: #18245a;
+  --rule: rgba(245, 243, 234, 0.1);
+  --rule-strong: rgba(245, 243, 234, 0.2);
+  --porcelain: #f5f3ea;
+  --porcelain-dim: #b4bddb;
+  --porcelain-faint: #7f8bb4;
 
-  --font-text: 'Host Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --cobalt: #3d7bff;
+  --cobalt-bright: #6b9bff;
+  --cobalt-soft: rgba(61, 123, 255, 0.16);
+  /* Filled controls carry white labels, so their cobalt is a step deeper: 5.0:1, and 5.9:1 on
+     hover, which darkens rather than lightens. */
+  --cobalt-fill: #2f66e8;
+  --cobalt-fill-hover: #285bd8;
+  --scarlet: #ff4b55;
+  --scarlet-soft: rgba(255, 75, 85, 0.14);
+  --scarlet-hover: #ff6a72;
+  --scarlet-ink: #ffd9db;
+  --amber: #ffc20e;
+  --amber-soft: rgba(255, 194, 14, 0.14);
+  --amber-ink: #ffeab0;
+  --green: #2ecc71;
+  --green-soft: rgba(46, 204, 113, 0.14);
+
+  --shadow-raised: 0 18px 40px rgba(2, 5, 18, 0.55), 0 2px 6px rgba(2, 5, 18, 0.4);
+
+  --font-text: 'Overpass', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sign: 'Sofia Sans Condensed', 'Overpass', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
   --r-sm: 8px;
   --r-md: 12px;
   --r-lg: 16px;
 
-  /* Strong custom curves: ease-out for anything answering the user (it moves at once),
-     ease-in-out only for something travelling across the screen. No bounce. Hover in 150ms,
-     out 120ms, press 120ms. Only colour, opacity and transform animate. */
+  /* Ease-out for anything answering the user; ease-in-out only for the line tracing across the
+     map. Hover in 150ms, out 120ms. */
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --m-in: 150ms;
   --m-out: 120ms;
   --m-press: 120ms;
 
   color-scheme: dark;
+  accent-color: var(--cobalt);
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--enamel-high) var(--enamel-deep);
+}
+
 body {
   margin: 0;
   font-family: var(--font-text);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.5;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--enamel);
+  color: var(--porcelain);
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: var(--cobalt);
+  color: var(--porcelain);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--enamel-high);
+  border-radius: 10px;
+  border: 2px solid var(--enamel);
 }
 
 button,
 input {
-  font-family: inherit;
+  font: inherit;
+  color: inherit;
+}
+
+input {
+  caret-color: var(--cobalt-bright);
 }
 
 button {
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 a {
-  color: var(--accent);
+  color: var(--cobalt-bright);
   text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
   text-underline-offset: 3px;
   transition: text-decoration-color var(--m-out) var(--ease);
 }
@@ -97,7 +172,10 @@ a:hover {
 
 code {
   font-family: var(--font-mono);
-  font-size: 0.9em;
+  font-size: 0.86em;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--enamel-high);
 }
 
 ul,
@@ -115,12 +193,12 @@ h1,
 h2,
 h3 {
   margin: 0;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-weight: 700;
+  text-wrap: balance;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--cobalt-bright);
   outline-offset: 2px;
 }
 
@@ -137,7 +215,7 @@ h3 {
 }
 
 /* Reduced motion means fewer movements, not none: colour and opacity changes still help explain
-   what happened, so they stay. Everything that moves or scales is switched off. */
+   what happened, so they stay. Everything that moves, draws or scales is switched off. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
