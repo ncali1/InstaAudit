@@ -22,8 +22,8 @@ export function formatDay(iso: string): string {
   })
 }
 
-/** The snapshot history as a vertical timeline, newest at the top. The stretch between the two
- *  snapshots being compared is drawn in the accent colour along the line. */
+/** The snapshot history as a vertical strip map, newest at the top, like the line diagram over a
+ *  train door. A and B are interchange rings, and the stretch of line between them burns cobalt. */
 function HistoryPanel({
   snapshots,
   deltas,
@@ -53,7 +53,7 @@ function HistoryPanel({
   }
 
   if (snapshots.length === 0) {
-    return <p className="timeline-empty">No snapshots yet. Each list you add lands here.</p>
+    return <p className="timeline-empty">No stations yet. Each list you add becomes one.</p>
   }
 
   return (
@@ -77,7 +77,9 @@ function HistoryPanel({
 
           return (
             <li key={s.id} className={classes}>
-              <span className="timeline-dot" aria-hidden="true" />
+              <span className="timeline-dot" aria-hidden="true">
+                {isA ? 'A' : isB ? 'B' : null}
+              </span>
               <div className="timeline-body">
                 <div className="timeline-top">
                   <span className="timeline-date">{formatDay(s.loadedAt)}</span>
@@ -101,7 +103,7 @@ function HistoryPanel({
                   </span>
                 </div>
                 <p className="timeline-meta">
-                  {s.accounts.length.toLocaleString()} accounts
+                  {s.accounts.length.toLocaleString()} followers
                   {!hasIds && ' · no account ids'}
                   {s.duplicatesDropped > 0 && ` · ${s.duplicatesDropped} duplicates ignored`}
                 </p>
@@ -119,7 +121,7 @@ function HistoryPanel({
                       <span className="lost">−{delta.lost.toLocaleString()}</span>
                     </button>
                   ) : (
-                    <span className="timeline-first">First snapshot</span>
+                    <span className="timeline-first">First station</span>
                   )}
                   {confirmId === s.id ? (
                     <button className="danger" onClick={() => askDelete(s.id)}>

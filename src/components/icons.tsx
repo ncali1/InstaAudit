@@ -8,12 +8,40 @@ const stroke = {
   strokeLinejoin: 'round'
 } as const
 
+/** A cobalt line running through an interchange, with a scarlet branch peeling away: the
+ *  follower line and the ones who got off. */
 export function Logo(): JSX.Element {
   return (
     <svg className="logo" viewBox="0 0 40 40" aria-hidden="true">
-      <rect width="40" height="40" rx="10" fill="#4a86ff" />
-      <circle cx="18" cy="18" r="7.5" fill="none" stroke="#030b1c" strokeWidth="3" />
-      <path d="M24 24l6.5 6.5" stroke="#030b1c" strokeWidth="3" strokeLinecap="round" />
+      <rect width="40" height="40" rx="10" fill="#18245a" />
+      <path d="M6 25h9l6-6h13" fill="none" stroke="#3d7bff" strokeWidth="4" strokeLinecap="round" />
+      <path d="M21 19l7 7h6" fill="none" stroke="#ff4b55" strokeWidth="4" strokeLinecap="round" />
+      <circle cx="21" cy="19" r="5" fill="#0b1230" stroke="#f5f3ea" strokeWidth="2.6" />
+    </svg>
+  )
+}
+
+/** A short line through three stations: the compare view. */
+export function LineIcon(): JSX.Element {
+  return (
+    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" {...stroke}>
+      <path d="M3 15h5l4-4h9" />
+      <circle cx="4" cy="15" r="1.6" />
+      <circle cx="12" cy="11" r="2.4" />
+      <circle cx="20" cy="11" r="1.6" />
+    </svg>
+  )
+}
+
+/** A vertical strip of stops: the snapshots list. */
+export function StopsIcon(): JSX.Element {
+  return (
+    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" {...stroke}>
+      <path d="M7 4v16" />
+      <circle cx="7" cy="6" r="2" />
+      <circle cx="7" cy="12" r="2" />
+      <circle cx="7" cy="18" r="2" />
+      <path d="M12 6h8M12 12h8M12 18h6" />
     </svg>
   )
 }

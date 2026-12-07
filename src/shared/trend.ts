@@ -52,22 +52,6 @@ export function buildTrend(snapshots: Snapshot[]): Trend {
   return { points, min, max, line, area }
 }
 
-/** Each snapshot's hit area, as percentages of the plot. Neighbours share the boundary halfway
- *  between them and the outer two reach the edges, so no part of the plot is without one. */
-export function trendColumns(points: TrendPoint[]): { left: number; width: number }[] {
-  return points.map(({ x }, i) => {
-    const left = i === 0 ? 0 : (points[i - 1].x + x) / 2
-    const right = i === points.length - 1 ? 100 : (x + points[i + 1].x) / 2
-    return { left, width: right - left }
-  })
-}
-
-/** How wide the plot has to be for its narrowest column to span `target` pixels. */
-export function plotWidthFor(points: TrendPoint[], target: number): number {
-  const widths = trendColumns(points).map((c) => c.width)
-  return widths.length === 0 ? 0 : Math.ceil((target * 100) / Math.min(...widths))
-}
-
 export interface Delta {
   previousId: string
   gained: number
