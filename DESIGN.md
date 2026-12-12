@@ -382,4 +382,4 @@ A native `dialog`: enamel, `rule-strong` border, 20px radius, raised shadow, ris
 - **Don't** cast a box-shadow from a resting panel; shadows belong to tooltips and dialogs.
 - **Don't** set body text in the condensed face, or set text fainter than `porcelain-faint`.
 - **Don't** load fonts, images or scripts from another origin; type is self-hosted and avatars are identicons drawn locally.
-- **Don't** copy the white-on-cobalt or white-on-scarlet label pairing into new controls until its contrast is fixed.
+- **Don't** put a white label on the stroke `cobalt`, `cobalt-bright` or `scarlet`; filled controls use `cobalt-fill` (white label) or a scarlet fill with an `enamel-deep` label.
