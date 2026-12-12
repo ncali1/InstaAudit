@@ -7,3 +7,6 @@ site
 .playwright-mcp
 .taste-skill
 .impeccable/reference
+
+# Understand-Anything knowledge graph (local)
+.ua/
