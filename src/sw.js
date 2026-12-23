@@ -26,6 +26,9 @@ self.addEventListener('fetch', (event) => {
   const { request } = event
   const url = new URL(request.url)
   if (request.method !== 'GET' || url.origin !== self.location.origin) return
+  // The userscript runs inside the user's logged-in instagram.com session, so it always comes
+  // from the site, never from a copy, whatever FILES holds.
+  if (url.pathname.endsWith('.user.js')) return
   if (request.mode === 'navigate') {
     // Only the app itself. The userscript opens in a tab too, and must come from the site.
     const page = url.origin + url.pathname

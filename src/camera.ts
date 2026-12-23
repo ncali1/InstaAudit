@@ -11,21 +11,36 @@ export async function watchForCodes(
   onCode: (text: string) => void,
   signal: AbortSignal
 ): Promise<void> {
-  const [{ decodeQR }, stream] = await Promise.all([
+  // Settled rather than all: if the camera comes on but the reader fails to load, the camera
+  // must still be turned off, or its light stays on with nothing watching.
+  const [reader, camera] = await Promise.allSettled([
     import('qr/decode.js'),
     navigator.mediaDevices.getUserMedia({
       audio: false,
       video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }
     })
   ])
+  if (camera.status === 'rejected') throw camera.reason
+  const stream = camera.value
   const stop = (): void => {
     for (const track of stream.getTracks()) track.stop()
     video.srcObject = null
   }
+  if (reader.status === 'rejected') {
+    stop()
+    throw reader.reason
+  }
+  const { decodeQR } = reader.value
   if (signal.aborted) return stop()
   signal.addEventListener('abort', stop, { once: true })
   video.srcObject = stream
-  await video.play()
+  try {
+    await video.play()
+  } catch (err) {
+    signal.removeEventListener('abort', stop)
+    stop()
+    throw err
+  }
 
   const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d', { willReadFrequently: true }) as CanvasRenderingContext2D

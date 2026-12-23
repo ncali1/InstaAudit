@@ -80,6 +80,24 @@ describe('unpacking what the camera saw', () => {
     await expect(unpackHistory(bytes)).rejects.toThrow('more here than InstaAudit can take in')
   })
 
+  it('counts the names of the lists against the limit too', async () => {
+    // The accounts alone stay just under the limit; with the lists' names they go over it.
+    const name = 'a'.repeat(1024 * 1024)
+    const count = Math.floor(MAX_UNPACKED_TEXT / name.length) - 1
+    const fileName = 'f'.repeat(200_000)
+    const lists = Array.from({ length: count }, () => [fileName, '2026-01-01', 'txt', [0, 1]])
+    const bytes = await deflate(JSON.stringify({ v: 1, people: [[name], [''], ['']], lists }))
+    await expect(unpackHistory(bytes)).rejects.toThrow('more here than InstaAudit can take in')
+  })
+
+  it('reads a run as long as any number can be as reaching only to the last person', async () => {
+    const people = [['ann', 'bob'], ['1', '2'], ['Ann', 'Bob']]
+    const runs = [1, Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER]
+    const bytes = await deflate(JSON.stringify({ v: 1, people, lists: [['a.txt', '2026-01-01', 'txt', runs]] }))
+    const { snapshots } = JSON.parse(await unpackHistory(bytes)) as { snapshots: { accounts: { username: string }[] }[] }
+    expect(snapshots[0]?.accounts.map((a) => a.username)).toEqual(['bob'])
+  })
+
   it('stops too many lists, even empty ones', async () => {
     const lists = Array.from({ length: MAX_UNPACKED_LISTS + 1 }, () => ['a.txt', '2026-01-01', 'txt', []])
     const bytes = await deflate(JSON.stringify({ v: 1, people: [[], [], []], lists }))

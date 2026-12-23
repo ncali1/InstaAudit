@@ -126,6 +126,8 @@ describe('production build', () => {
     expect(files).toContain('./')
     expect(files.some(file => file.startsWith('assets/'))).toBe(true)
     expect(files.filter(file => file.endsWith('.user.js'))).toEqual([])
+    // And the worker refuses to answer for it even if a later change put it in FILES.
+    expect(code).toContain("url.pathname.endsWith('.user.js')) return")
 
     // Everything the page loads is kept, and the worker's own version check finds it all: it
     // refuses a copy whose page names an asset that isn't in FILES.

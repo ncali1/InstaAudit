@@ -15,7 +15,8 @@ interface Bundle {
  *  run, would freeze the tab. Both sit far above any real history, which writes each account once. */
 export const MAX_UNPACKED_BYTES = 32 * 1024 * 1024
 export const MAX_UNPACKED_ACCOUNTS = 2_000_000
-/** The text the accounts add up to once written out: a name in many lists is written in each. */
+/** The text the lists add up to once written out, their names included: a name in many lists
+ *  is written in each. */
 export const MAX_UNPACKED_TEXT = 64 * 1024 * 1024
 export const MAX_UNPACKED_LISTS = 10_000
 
@@ -137,6 +138,8 @@ export async function unpackHistory(bytes: Uint8Array<ArrayBuffer>): Promise<str
   return JSON.stringify({
     instaAuditHistory: 1,
     snapshots: lists.map(([fileName, loadedAt, format, runs]) => {
+      written += fileName.length + loadedAt.length
+      if (written > MAX_UNPACKED_TEXT) throw new Error(TOO_BIG)
       const accounts: { username: string; id: string; fullName: string }[] = []
       for (let r = 0; r < runs.length; r += 2) {
         // A run can't reach past the people there are; one that starts past them adds nothing.
