@@ -43,7 +43,9 @@ async function store() {
     // Just after a release the site can still hand out the page before it, which would ask for
     // files this copy doesn't have. The browser tries again on the next visit.
     const page = await (await stored(HOME)).text()
-    const scripts = [...page.matchAll(/src="\.\/(assets\/[^"]+)"/g)].map((match) => match[1])
+    // Scripts, styles and preloads alike: any of them from another release would leave a copy
+    // that is half one version and half the other.
+    const scripts = [...page.matchAll(/(?:src|href)="\.\/(assets\/[^"]+)"/g)].map((match) => match[1])
     if (scripts.length === 0 || !scripts.every((script) => FILES.includes(script))) {
       throw new Error('The page and its files are from different versions.')
     }

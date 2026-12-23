@@ -15,11 +15,14 @@ const MAGIC = 'IA1:'
 const PRINT = 8
 const HEADER = PRINT + 2 + 4 + 2
 const MAX_BLOCKS = 0xffff
-/** The most bytes one transfer may carry. A real packed history is far smaller (and would take
- *  half an hour of codes at this size), but a code's header comes from whatever the camera saw,
- *  so without a limit one hostile code could make the receiver set aside hundreds of megabytes
- *  and spend seconds on every frame. */
+/** The most bytes one transfer may carry, and the smallest block it may be cut into. A code's
+ *  header comes from whatever the camera saw, and the receiver's memory and work grow with the
+ *  number of blocks squared, so both are needed to bound it: together they hold a transfer to
+ *  about 8,600 blocks. A real packed history is far smaller (and would take half an hour of
+ *  codes at this size), and the app's two block sizes, 244 and 676, are both allowed. */
 export const MAX_FRAME_BYTES = 2 * 1024 * 1024
+export const MIN_BLOCK_SIZE = 244
+const MAX_RECEIVED_BLOCKS = Math.ceil(MAX_FRAME_BYTES / MIN_BLOCK_SIZE)
 const TOO_MUCH = 'There is too much here to copy with the camera.'
 
 export interface FrameSender {
@@ -66,6 +69,7 @@ export async function createSender(
   bytes: Uint8Array<ArrayBuffer>,
   blockSize: number
 ): Promise<FrameSender> {
+  if (blockSize < MIN_BLOCK_SIZE) throw new Error(`Blocks must be at least ${MIN_BLOCK_SIZE} bytes.`)
   const count = Math.max(1, Math.ceil(bytes.length / blockSize))
   if (count > MAX_BLOCKS || bytes.length > MAX_FRAME_BYTES) throw new Error(TOO_MUCH)
   const words = blockSize / 4
@@ -153,7 +157,9 @@ export function createReceiver(): FrameReceiver {
       const seq = view.getUint16(HEADER - 2)
       const blockSize = code.length - HEADER
       if (blockCount === 0 || Math.max(1, Math.ceil(length / blockSize)) !== blockCount) return null
-      if (length > MAX_FRAME_BYTES) return null
+      if (length > MAX_FRAME_BYTES || blockSize < MIN_BLOCK_SIZE || blockCount > MAX_RECEIVED_BLOCKS) {
+        return null
+      }
 
       // Other lists, or the same ones cut another way, start over: but only once a second code
       // of them is seen, so one stray or misread code can't throw away a transfer nearly done.

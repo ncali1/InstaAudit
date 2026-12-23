@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_FRAME_BYTES, createReceiver, createSender } from './frames'
+import { MAX_FRAME_BYTES, MIN_BLOCK_SIZE, createReceiver, createSender } from './frames'
 import { fromBase45, toBase45 } from './base45'
 
 /** Bytes with no pattern to them, the same on every run. */
@@ -13,8 +13,8 @@ function noise(length: number, seed = 1): Uint8Array<ArrayBuffer> {
 
 describe('sending bytes from a screen to a camera', () => {
   it('needs each code once when none is missed', async () => {
-    const bytes = noise(1000)
-    const sender = await createSender(bytes, 100)
+    const bytes = noise(2440)
+    const sender = await createSender(bytes, 244)
     const receiver = createReceiver()
     expect(sender.count).toBe(10)
     for (let n = 0; n < 9; n++) expect(await receiver.accept(sender.frame(n))).toBeNull()
@@ -40,7 +40,7 @@ describe('sending bytes from a screen to a camera', () => {
   })
 
   it('learns nothing from seeing the same code again', async () => {
-    const sender = await createSender(noise(1000), 100)
+    const sender = await createSender(noise(2440), 244)
     const receiver = createReceiver()
     await receiver.accept(sender.frame(3))
     await receiver.accept(sender.frame(3))
@@ -48,23 +48,23 @@ describe('sending bytes from a screen to a camera', () => {
   })
 
   it('fits something tiny in a single code', async () => {
-    const sender = await createSender(noise(3), 100)
+    const sender = await createSender(noise(3), 244)
     expect(await createReceiver().accept(sender.frame(812))).toEqual(noise(3))
   })
 
   it('starts over when other lists, or another size of code, come into view', async () => {
     const receiver = createReceiver()
-    const first = await createSender(noise(1000), 100)
+    const first = await createSender(noise(2440), 244)
     for (let n = 0; n < 9; n++) await receiver.accept(first.frame(n))
-    const second = await createSender(noise(300, 2), 100)
+    const second = await createSender(noise(732, 2), 244)
     // One code of them could be a stray: the transfer under way is kept until a second shows.
     expect(await receiver.accept(second.frame(0))).toBeNull()
     expect(receiver.progress()).toBeCloseTo(0.9)
     expect(await receiver.accept(second.frame(1))).toBeNull()
     expect(receiver.progress()).toBeCloseTo(2 / 3)
-    const larger = await createSender(noise(300, 2), 300)
+    const larger = await createSender(noise(732, 2), 732)
     expect(await receiver.accept(larger.frame(0))).toBeNull()
-    expect(await receiver.accept(larger.frame(1))).toEqual(noise(300, 2))
+    expect(await receiver.accept(larger.frame(1))).toEqual(noise(732, 2))
   })
 
   it('ignores every other QR code', async () => {
@@ -76,8 +76,8 @@ describe('sending bytes from a screen to a camera', () => {
   })
 
   it('hands nothing over when a code was misread, and can begin again', async () => {
-    const bytes = noise(300)
-    const sender = await createSender(bytes, 100)
+    const bytes = noise(732)
+    const sender = await createSender(bytes, 244)
     const receiver = createReceiver()
     const frame = sender.frame(1)
     const at = 60
@@ -107,6 +107,19 @@ describe('receiving codes from anyone', () => {
     const length = MAX_FRAME_BYTES + 244
     expect(await receiver.accept(forgedFrame(Math.ceil(length / 244), length))).toBeNull()
     expect(receiver.progress()).toBe(0)
+  })
+
+  it('ignores a code cut into blocks too small, which would mean far too many of them', async () => {
+    const receiver = createReceiver()
+    // Within the byte limit, but 65,535 blocks of 32 bytes.
+    const length = 65_535 * 32
+    expect(length).toBeLessThanOrEqual(MAX_FRAME_BYTES)
+    expect(await receiver.accept(forgedFrame(65_535, length, 32))).toBeNull()
+    expect(receiver.progress()).toBe(0)
+  })
+
+  it('refuses to cut blocks smaller than a receiver takes', async () => {
+    await expect(createSender(new Uint8Array(10), MIN_BLOCK_SIZE - 4)).rejects.toThrow('at least')
   })
 
   it('refuses to send more than a transfer may carry', async () => {
