@@ -251,8 +251,8 @@ export class HousePainter {
       ctx.arc(x, y, radius, 0, Math.PI * 2)
       ctx.fill()
       const light = ctx.createRadialGradient(x, y, 0, x, y, radius)
-      light.addColorStop(0, 'rgba(255, 226, 190, 0.5)')
-      light.addColorStop(1, 'rgba(255, 226, 190, 0.2)')
+      light.addColorStop(0, 'rgba(255, 230, 190, 0.46)')
+      light.addColorStop(1, 'rgba(255, 230, 190, 0.18)')
       ctx.fillStyle = light
       ctx.fill()
       ctx.translate(x, y)

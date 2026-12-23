@@ -141,3 +141,12 @@ export function TrashIcon(): JSX.Element {
     </svg>
   )
 }
+
+export function PhoneIcon(): JSX.Element {
+  return (
+    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" {...stroke}>
+      <rect x="7" y="3" width="10" height="18" rx="2.2" />
+      <path d="M11 17.8h2" />
+    </svg>
+  )
+}

@@ -1,187 +1,202 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-23T01:42:36+00:00",
+  "generatedAt": "2026-12-23T02:32:08+00:00",
   "title": "Design System: InstaAudit",
   "extensions": {
     "colorMeta": {
       "house": {
         "role": "neutral",
         "displayName": "House",
-        "canonical": "oklch(20.6% 0.072 7.9)",
+        "canonical": "oklch(22.5% 0.040 217.6)",
         "tonalRamp": [
-          "#1a0308",
-          "#39181f",
-          "#5b323a",
-          "#7e4d56",
-          "#a46f78",
-          "#c7959d",
-          "#eabdc4",
-          "#fee8eb"
+          "#000c14",
+          "#072931",
+          "#284851",
+          "#496973",
+          "#6b8d96",
+          "#8fb2bc",
+          "#b4d8e3",
+          "#d5f5ff"
         ]
       },
       "house-deep": {
         "role": "neutral",
         "displayName": "Deep House",
-        "canonical": "oklch(16.9% 0.060 8.4)",
+        "canonical": "oklch(18.1% 0.033 220.6)",
         "tonalRamp": [
-          "#180408",
-          "#361a20",
-          "#57343a",
-          "#7a5057",
-          "#9f7279",
-          "#c2989e",
-          "#e6bfc5",
-          "#ffe8eb"
+          "#000c13",
+          "#10282f",
+          "#2e474f",
+          "#4e6871",
+          "#718b94",
+          "#95b0ba",
+          "#bad7e0",
+          "#d7f4fe"
         ]
       },
       "house-raised": {
         "role": "neutral",
         "displayName": "Raised House",
-        "canonical": "oklch(25.1% 0.085 9.3)",
+        "canonical": "oklch(26.3% 0.047 216.0)",
         "tonalRamp": [
-          "#1c0107",
-          "#3c151d",
-          "#5f2e38",
-          "#844a54",
-          "#aa6c76",
-          "#cd929b",
-          "#f0bac2",
-          "#fee8eb"
+          "#000d15",
+          "#002932",
+          "#224952",
+          "#436a74",
+          "#668e98",
+          "#8ab3be",
+          "#afd9e5",
+          "#d4f5fe"
         ]
       },
       "house-high": {
         "role": "neutral",
         "displayName": "High House",
-        "canonical": "oklch(31.0% 0.099 9.6)",
+        "canonical": "oklch(31.4% 0.055 215.8)",
         "tonalRamp": [
-          "#1e0006",
-          "#40111c",
-          "#642b36",
-          "#894552",
-          "#b16774",
-          "#d38f99",
-          "#f6b7c0",
-          "#ffe8eb"
+          "#000d15",
+          "#002a34",
+          "#184a55",
+          "#3c6b77",
+          "#5f8f9b",
+          "#83b4c1",
+          "#a8dbe8",
+          "#d4f5ff"
         ]
       },
       "house-top": {
         "role": "neutral",
         "displayName": "Top House",
-        "canonical": "oklch(37.0% 0.109 11.1)",
+        "canonical": "oklch(38.6% 0.060 213.3)",
         "tonalRamp": [
-          "#1d0006",
-          "#420e1a",
-          "#672833",
-          "#8d424f",
-          "#b56471",
-          "#d88c96",
-          "#fab5bd",
-          "#fee8ea"
+          "#000d14",
+          "#002a32",
+          "#104a55",
+          "#366c78",
+          "#5a909c",
+          "#7eb5c2",
+          "#a4dce9",
+          "#d1f6ff"
         ]
       },
       "ink": {
         "role": "neutral",
         "displayName": "Ink",
-        "canonical": "oklch(94.1% 0.030 65.8)",
+        "canonical": "oklch(94.9% 0.018 89.4)",
         "tonalRamp": [
-          "#110904",
-          "#2c2219",
-          "#493d32",
-          "#695b4d",
-          "#8c7d6f",
-          "#b0a294",
-          "#d5c8bc",
-          "#f8ece1"
+          "#0c0903",
+          "#27241a",
+          "#464238",
+          "#676358",
+          "#8a867a",
+          "#afaa9e",
+          "#d6d1c4",
+          "#f3eee1"
         ]
       },
       "ink-dim": {
         "role": "neutral",
         "displayName": "Dim Ink",
-        "canonical": "oklch(80.0% 0.050 35.5)",
+        "canonical": "oklch(82.0% 0.029 204.8)",
         "tonalRamp": [
-          "#160603",
-          "#341d17",
-          "#543830",
-          "#76544b",
-          "#9b766d",
-          "#be9c93",
-          "#e2c3ba",
-          "#ffe9e3"
+          "#000c0f",
+          "#11282b",
+          "#30474a",
+          "#50686b",
+          "#728c8e",
+          "#96b1b4",
+          "#bcd7da",
+          "#d9f5f8"
         ]
       },
       "ink-faint": {
         "role": "neutral",
         "displayName": "Faint Ink",
-        "canonical": "oklch(69.9% 0.060 24.0)",
+        "canonical": "oklch(71.1% 0.045 209.1)",
         "tonalRamp": [
-          "#180504",
-          "#371b19",
-          "#583533",
-          "#7a514e",
-          "#a0736f",
-          "#c39995",
-          "#e6c0bd",
-          "#fee9e7"
+          "#000d13",
+          "#002a30",
+          "#22494f",
+          "#436b71",
+          "#668e95",
+          "#8ab3ba",
+          "#afdae1",
+          "#ccf8ff"
+        ]
+      },
+      "ink-on-light": {
+        "role": "neutral",
+        "displayName": "Ink on Light",
+        "canonical": "oklch(40.1% 0.050 213.1)",
+        "tonalRamp": [
+          "#000d14",
+          "#002a32",
+          "#1e4952",
+          "#406b74",
+          "#638e98",
+          "#87b4be",
+          "#acdae5",
+          "#d1f6ff"
         ]
       },
       "gone": {
         "role": "status",
         "displayName": "Gone",
-        "canonical": "oklch(68.5% 0.204 30.3)",
+        "canonical": "oklch(79.5% 0.157 65.9)",
         "tonalRamp": [
-          "#1e0100",
-          "#490602",
-          "#77140a",
-          "#a13123",
-          "#cb5645",
-          "#ed8270",
-          "#feb6a9",
-          "#ffe9e5"
+          "#230000",
+          "#391c00",
+          "#613700",
+          "#8e5400",
+          "#bd7200",
+          "#ec9420",
+          "#ffc489",
+          "#feebd8"
         ]
       },
       "new": {
         "role": "status",
         "displayName": "New",
-        "canonical": "oklch(82.1% 0.108 225.9)",
+        "canonical": "oklch(89.4% 0.124 138.8)",
         "tonalRamp": [
-          "#000d14",
-          "#012936",
-          "#09475a",
-          "#076784",
-          "#268caf",
-          "#60b1d1",
-          "#91d6f3",
-          "#daf3ff"
+          "#001000",
+          "#042d00",
+          "#175000",
+          "#3b7328",
+          "#5e984c",
+          "#82bd70",
+          "#a7e595",
+          "#ceffc0"
         ]
       },
       "renamed": {
         "role": "status",
         "displayName": "Renamed",
-        "canonical": "oklch(88.3% 0.142 88.5)",
+        "canonical": "oklch(84.0% 0.119 319.9)",
         "tonalRamp": [
-          "#110a00",
-          "#2f2200",
-          "#4f3d05",
-          "#745a01",
-          "#9e7b0b",
-          "#c3a040",
-          "#e7c778",
-          "#ffedc2"
+          "#190022",
+          "#3b0346",
+          "#5d2869",
+          "#804a8d",
+          "#a66db3",
+          "#cc92da",
+          "#f2b9ff",
+          "#fae7fe"
         ]
       },
       "kept": {
         "role": "status",
         "displayName": "Still here",
-        "canonical": "oklch(62.4% 0.076 21.6)",
+        "canonical": "oklch(57.6% 0.062 213.0)",
         "tonalRamp": [
-          "#1b0203",
-          "#3b1718",
-          "#5d3131",
-          "#814d4c",
-          "#a86f6d",
-          "#ca9593",
-          "#edbdba",
-          "#ffe8e7"
+          "#000d14",
+          "#002a32",
+          "#0c4b56",
+          "#346d78",
+          "#58909c",
+          "#7db6c2",
+          "#a2dce9",
+          "#d1f6ff"
         ]
       }
     },
@@ -226,7 +241,7 @@
     "shadows": [
       {
         "name": "shadow-raised",
-        "value": "0 20px 48px rgba(20, 0, 6, 0.6), 0 2px 8px rgba(20, 0, 6, 0.4)",
+        "value": "0 20px 48px rgba(0, 12, 16, 0.6), 0 2px 8px rgba(0, 12, 16, 0.4)",
         "purpose": "Name plate, timeline tip and how-to only."
       }
     ],
@@ -294,7 +309,7 @@
       "refersTo": "button-primary",
       "description": "The one main action (Add list).",
       "html": "<button class=\"ds-primary\">Add list</button>",
-      "css": ".ds-primary { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 10px; font: 600 15px \"Atkinson Hyperlegible Next\", system-ui, sans-serif; border: 1px solid #fae8d7; background: #fae8d7; color: #300411; }"
+      "css": ".ds-primary { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 10px; font: 600 15px \"Atkinson Hyperlegible Next\", system-ui, sans-serif; border: 1px solid #f3eee1; background: #f3eee1; color: #002028; }"
     },
     {
       "name": "Default Button",
@@ -302,23 +317,23 @@
       "refersTo": "button",
       "description": "Outlined; every other action.",
       "html": "<button class=\"ds-button\">Your lists</button>",
-      "css": ".ds-button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 10px; font: 600 15px \"Atkinson Hyperlegible Next\", system-ui, sans-serif; border: 1px solid rgba(250, 232, 215, 0.26); background: transparent; color: #fae8d7; }"
+      "css": ".ds-button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 10px; font: 600 15px \"Atkinson Hyperlegible Next\", system-ui, sans-serif; border: 1px solid rgba(243, 238, 225, 0.26); background: transparent; color: #f3eee1; }"
     },
     {
       "name": "Seat Keys",
       "kind": "custom",
       "refersTo": "seat-key",
       "description": "The four kinds of seat, each with a shape and an ink of its own.",
-      "html": "<div class=\"ds-keys\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 20 20\" fill=\"#ff5a45\"><path d=\"M4 18V8.5A5 5 0 0 1 9 3.5h2a5 5 0 0 1 5 5V18z\"/></svg> Gone <svg width=\"16\" height=\"16\" viewBox=\"0 0 20 20\" fill=\"#6fd3fa\"><circle cx=\"10\" cy=\"5.4\" r=\"3.9\"/><path d=\"M3.2 18c0-6 1.8-7.6 6.8-7.6s6.8 1.6 6.8 7.6z\"/></svg> New <svg width=\"16\" height=\"16\" viewBox=\"0 0 20 20\" fill=\"#ffd35e\"><circle cx=\"10\" cy=\"5.4\" r=\"3.9\"/><path d=\"M3.2 18c0-6 1.8-7.6 6.8-7.6s6.8 1.6 6.8 7.6z\"/><rect x=\"6.8\" y=\"13.4\" width=\"6.4\" height=\"2.4\" fill=\"#300411\"/></svg> Renamed <svg width=\"16\" height=\"16\" viewBox=\"0 0 20 20\" fill=\"#b17573\"><circle cx=\"10\" cy=\"5.4\" r=\"3.9\"/><path d=\"M3.2 18c0-6 1.8-7.6 6.8-7.6s6.8 1.6 6.8 7.6z\"/></svg> Still here</div>",
-      "css": ".ds-keys { display: flex; align-items: center; gap: 8px; padding: 12px; background: #300411; color: #dcb3a8; font: 14px \"Atkinson Hyperlegible Next\", system-ui, sans-serif; }"
+      "html": "<div class=\"ds-keys\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 20 20\" fill=\"#ffa53a\"><path d=\"M4 18V8.5A5 5 0 0 1 9 3.5h2a5 5 0 0 1 5 5V18z\"/></svg> Gone <svg width=\"16\" height=\"16\" viewBox=\"0 0 20 20\" fill=\"#b2f0a0\"><circle cx=\"10\" cy=\"5.4\" r=\"3.9\"/><path d=\"M3.2 18c0-6 1.8-7.6 6.8-7.6s6.8 1.6 6.8 7.6z\"/></svg> New <svg width=\"16\" height=\"16\" viewBox=\"0 0 20 20\" fill=\"#edb1fb\"><circle cx=\"10\" cy=\"5.4\" r=\"3.9\"/><path d=\"M3.2 18c0-6 1.8-7.6 6.8-7.6s6.8 1.6 6.8 7.6z\"/><rect x=\"6.8\" y=\"13.4\" width=\"6.4\" height=\"2.4\" fill=\"#002028\"/></svg> Renamed <svg width=\"16\" height=\"16\" viewBox=\"0 0 20 20\" fill=\"#4b838f\"><circle cx=\"10\" cy=\"5.4\" r=\"3.9\"/><path d=\"M3.2 18c0-6 1.8-7.6 6.8-7.6s6.8 1.6 6.8 7.6z\"/></svg> Still here</div>",
+      "css": ".ds-keys { display: flex; align-items: center; gap: 8px; padding: 12px; background: #002028; color: #afcacd; font: 14px \"Atkinson Hyperlegible Next\", system-ui, sans-serif; }"
     },
     {
       "name": "Tab",
       "kind": "nav",
       "refersTo": "tab-current",
       "description": "A count over its seat and name; the current one sits on Top House.",
-      "html": "<button class=\"ds-tab\"><b>11</b><span><svg width=\"16\" height=\"16\" viewBox=\"0 0 20 20\" fill=\"#ff5a45\"><path d=\"M4 18V8.5A5 5 0 0 1 9 3.5h2a5 5 0 0 1 5 5V18z\"/></svg> Gone</span></button>",
-      "css": ".ds-tab { display: grid; justify-items: start; padding: 7px 10px 9px; border: 0; border-radius: 10px; background: #6d2031; color: #fae8d7; font: 15px \"Atkinson Hyperlegible Next\", system-ui, sans-serif; } .ds-tab b { font: 800 30px/1.1 Besley, Rockwell, serif; } .ds-tab span { display: inline-flex; align-items: center; gap: 6px; }"
+      "html": "<button class=\"ds-tab\"><b>11</b><span><svg width=\"16\" height=\"16\" viewBox=\"0 0 20 20\" fill=\"#ffa53a\"><path d=\"M4 18V8.5A5 5 0 0 1 9 3.5h2a5 5 0 0 1 5 5V18z\"/></svg> Gone</span></button>",
+      "css": ".ds-tab { display: grid; justify-items: start; padding: 7px 10px 9px; border: 0; border-radius: 10px; background: #124c57; color: #f3eee1; font: 15px \"Atkinson Hyperlegible Next\", system-ui, sans-serif; } .ds-tab b { font: 800 30px/1.1 Besley, Rockwell, serif; } .ds-tab span { display: inline-flex; align-items: center; gap: 6px; }"
     },
     {
       "name": "Name Plate",
@@ -326,14 +341,14 @@
       "refersTo": "name-plate",
       "description": "Hangs over the lit seat in the house.",
       "html": "<div class=\"ds-plate\"><strong>@pebble_ladder</strong><b>Gone</b><span>First seen Sep 16, last seen Dec 9</span></div>",
-      "css": ".ds-plate { display: inline-grid; gap: 1px; padding: 9px 13px 10px; border-radius: 10px; background: #fae8d7; color: #6a2a34; font: 14px/1.35 \"Atkinson Hyperlegible Next\", system-ui, sans-serif; } .ds-plate strong { font-size: 16px; color: #300411; } .ds-plate b { color: #300411; }"
+      "css": ".ds-plate { display: inline-grid; gap: 1px; padding: 9px 13px 10px; border-radius: 10px; background: #f3eee1; color: #244f58; font: 14px/1.35 \"Atkinson Hyperlegible Next\", system-ui, sans-serif; } .ds-plate strong { font-size: 16px; color: #002028; } .ds-plate b { color: #002028; }"
     }
   ],
   "narrative": {
     "northStar": "The view from the stage",
     "overview": "*Audit*, *audience* and *auditorium* all come from the Latin *audire*, to hear. InstaAudit takes that literally. You are the one on stage, the house lights are down, and every account that ever followed you has a seat. When someone unfollows, their seat is empty, and you can see it.\n\nThe picture is the data, not an illustration of it. One seat is one account, always. A seat belongs to its account for good: a renamed account is the same person in the same seat with a new name tag, and someone who comes back sits where they sat before. That is what stable account ids mean, drawn.\n\nThe house is the one loud thing on the page. Everything around it is flat, quiet and set in the ink of the text.\n\nThe system is dark-only by brand commitment; there is no light theme and none should be drafted.",
     "keyCharacteristics": [
-      "A room drenched in one deep wine, with a single warm light on the stage.",
+      "A room drenched in one deep teal, with a single warm light on the stage.",
       "Four inks that belong to people and mean one thing each. Controls never use them.",
       "Every state has its own shape as well as its own ink.",
       "A Clarendon for statements and figures, a hyperlegible sans for everything read.",
@@ -342,17 +357,22 @@
     "rules": [
       {
         "name": "The Inks Belong To People Rule",
-        "body": "Coral, blue, yellow and rose appear only where they stand for accounts: seats, keys, timeline bars, the line through an old handle. A button, link, focus ring or error never borrows one. The one exception is the button that deletes a list for good.",
+        "body": "Orange, green, lilac and dusty teal appear only where they stand for accounts: seats, keys, timeline bars, the line through an old handle. A button, link, focus ring or error never borrows one. The one exception is the button that deletes a list for good.",
         "section": "colors"
       },
       {
         "name": "The Shape First Rule",
-        "body": "An empty chair, a person, a person with a tag and an outline are four different shapes. The inks were checked for all common kinds of colour blindness (worst pair ΔE 19 in OKLab), but no state may rely on its ink alone.",
+        "body": "An empty chair, a person, a person with a tag and an outline are four different shapes. The inks were checked for all common kinds of colour blindness (worst pair ΔE 10 in OKLab), but no state may rely on its ink alone.",
         "section": "colors"
       },
       {
         "name": "The Lightness Is Load-Bearing Rule",
-        "body": "Blue and yellow are much lighter than coral on purpose. Bringing the three to one lightness makes coral and yellow the same colour to a deuteranope (ΔE under 4). Don't even them out.",
+        "body": "Green is much lighter than orange on purpose: to a deuteranope their hues are alike and lightness is what tells them apart. Don't even them out.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Red Rule",
+        "body": "Red is out, by the owner's wish: not as the room, not as an ink, not for errors or deleting.",
         "section": "colors"
       },
       {

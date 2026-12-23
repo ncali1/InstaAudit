@@ -2,7 +2,8 @@ import type { AccountList, Snapshot } from '@shared/types'
 import { makeSnapshot, serializeHistory, sortSnapshots } from '@shared/snapshot'
 
 /** Snapshots are kept in this browser's IndexedDB, which has room for years of weekly lists.
- *  Storage is per browser: use Export on one machine and add that file on the other to move it. */
+ *  Storage is per browser: the lists get to another one by camera (components/CopySheet.tsx) or as
+ *  an exported file. */
 const DB_NAME = 'instaaudit'
 const STORE = 'snapshots'
 /** Where the single benchmark lived before there was a history. */
@@ -63,6 +64,8 @@ export async function saveSnapshots(snapshots: Snapshot[]): Promise<void> {
   await withStore('readwrite', (store) => {
     for (const snapshot of snapshots) store.put(snapshot)
   })
+  // Asks the browser not to clear the lists when it runs short of space. It may well say no.
+  navigator.storage?.persist?.().catch(() => {})
 }
 
 export async function deleteSnapshot(id: string): Promise<void> {

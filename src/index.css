@@ -44,28 +44,30 @@
   font-display: swap;
 }
 
-/* A dark auditorium. The room is deep wine and the light in it is warm. Four inks belong to
-   people and mean one thing each, in the house, the timeline and the lists alike: coral is an
-   empty seat, blue someone new, yellow someone renamed, dusty rose everyone still here. Controls
+/* A dark auditorium. The room is deep teal and the light in it is warm. Four inks belong to
+   people and mean one thing each, in the house, the timeline and the lists alike: orange is an
+   empty seat, green someone new, lilac someone renamed, dusty teal everyone still here. Controls
    never borrow them; they use the ink of the text. Each state also has its own shape. */
 :root {
-  --house: #300411;
-  --house-deep: #23020a;
-  --house-raised: #410919;
-  --house-high: #571325;
-  --house-top: #6d2031;
-  --rule: rgba(250, 232, 215, 0.13);
-  --rule-strong: rgba(250, 232, 215, 0.26);
-  --ink: #fae8d7;
-  --ink-dim: #dcb3a8;
-  --ink-faint: #c1908c;
+  --house: #002028;
+  --house-deep: #00151c;
+  --house-raised: #002a33;
+  --house-high: #013843;
+  --house-top: #124c57;
+  --rule: rgba(243, 238, 225, 0.13);
+  --rule-strong: rgba(243, 238, 225, 0.26);
+  --ink: #f3eee1;
+  --ink-dim: #afcacd;
+  --ink-faint: #81aab1;
+  /* Secondary text on a light plate. */
+  --ink-on-light: #244f58;
 
-  --gone: #ff5a45;
-  --new: #6fd3fa;
-  --renamed: #ffd35e;
-  --kept: #b17573;
+  --gone: #ffa53a;
+  --new: #b2f0a0;
+  --renamed: #edb1fb;
+  --kept: #4b838f;
 
-  --shadow-raised: 0 20px 48px rgba(20, 0, 6, 0.6), 0 2px 8px rgba(20, 0, 6, 0.4);
+  --shadow-raised: 0 20px 48px rgba(0, 12, 16, 0.6), 0 2px 8px rgba(0, 12, 16, 0.4);
 
   --font-text: 'Atkinson Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-bill: 'Besley', Rockwell, 'Roboto Slab', Georgia, serif;

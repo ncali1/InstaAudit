@@ -30,7 +30,11 @@ not reported as an unfollow.
 - Lists come from a console script or a Tampermonkey userscript run on instagram.com (built from
   `src/scripts/`), or from Instagram's official data export (JSON/CSV/TXT, which has no ids).
 - Lists get into the app by drag-and-drop, the file picker, or pasting from the clipboard.
-- History is exported as one JSON file to move it between browsers.
+- Lists are collected on a computer, because the scan scripts need one, and are often read on a
+  phone. The whole history is copied across by pointing the phone's camera at a run of QR codes on
+  the computer's screen, or the other way round. It can also be exported as one JSON file.
+- iPhone browsers can clear a site's saved data after a week without a visit. The site can be added
+  to the Home Screen, where its lists are safe from that but separate from the browser's.
 - Use is occasional, weekly to monthly, and often on mobile.
 
 ## Capabilities and Constraints
@@ -40,12 +44,16 @@ not reported as an unfollow.
   in one. Results in four lists (Gone / New / Renamed / Still here), search with the "/" shortcut,
   copy one or all usernames, CSV download, and links to profiles.
 - A made-up audience for looking around without a list. It is labelled as such and never saved.
+- No sync: each device has its own copy, as new as the last time it was copied. Copying again adds
+  only the lists that are missing. A server for this would break the promise that nothing is
+  uploaded.
 - Rename detection needs ids in both lists; the official export lacks them.
 - Fonts are self-hosted; nothing loads from another origin.
 
 ## Brand Commitments
 
 - Dark-only interface (confirmed by the owner).
+- Not red (the owner's words: it "throws me off").
 - The name "InstaAudit" stays for now. The logo and tagline are not binding.
 
 ## Evidence on Hand

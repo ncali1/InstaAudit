@@ -15,8 +15,8 @@ their @handle between any two lists.
   Nothing is uploaded.
 - The page contacts no other site. Its Content Security Policy allows only its own origin, the
   fonts are self-hosted, and no profile pictures are loaded.
-- History stays in the browser where you added it. To move it to another computer, use
-  **Export history** and add that file there.
+- History stays in the browser where you added it, until you copy it to another device yourself.
+  That goes from screen to camera, or as a file, and never through a server.
 
 ## Getting your followers list
 
@@ -49,6 +49,25 @@ account appears as one that left plus one that joined, not as a rename.
 - **Find someone** with `/`. The filter searches all four lists, so it also answers "do they still
   follow me?". Copy one handle or the whole list, open profiles, or download the list as CSV.
 
+## On your phone
+
+The scan scripts need a computer, but you can carry the results with you.
+
+1. On the computer, open **Your lists** and press **Copy to your phone**. Scan the code it shows to
+   open InstaAudit on the phone.
+2. On an iPhone, choose **Add to Home Screen** from the Share menu and open InstaAudit from there.
+   Safari can clear what a site has saved after a week without a visit, and the app on the Home
+   Screen keeps its own lists, separate from Safari's.
+3. On the phone, press **Copy from your computer** and point it at the moving code.
+
+Everything you have added is copied: about 4 seconds for eight lists of 900 followers. After your
+next scan, do it again; lists that are already on the phone stay as they are. It works the other
+way round too, with a webcam. Without a camera, use **Export history** and add that file on the
+other device.
+
+The moving code is a run of QR codes. It repeats in new mixtures, so it doesn't matter which ones
+the camera misses, and nothing is saved until all of it has arrived and matches its checksum.
+
 ## Development
 
 Requires Node 22.12+, 24, or 26+ (see `.nvmrc`).
@@ -66,6 +85,7 @@ npm run preview  # serve the built site
 | `src/App.tsx`, `src/components/` | The interface. `House.tsx` and `housePainter.ts` draw the auditorium. |
 | `src/shared/` | Parsing, comparison, snapshots, seating and trend logic, with tests beside each file |
 | `src/history.ts` | IndexedDB storage and history export |
+| `src/shared/bundle.ts`, `src/shared/frames.ts`, `src/camera.ts` | Copying a history from one screen to another device's camera |
 | `src/scripts/` | The scan code shared by the console script and the userscript |
 | `vite.config.ts` | Builds both scripts from that one scan file |
 | `PRODUCT.md`, `DESIGN.md` | Product brief and design system |

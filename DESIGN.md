@@ -2,20 +2,21 @@
 name: InstaAudit
 description: Your followers as the audience in a dark auditorium, seen from the stage; whoever left has left an empty seat.
 colors:
-  house: "#300411"
-  house-deep: "#23020a"
-  house-raised: "#410919"
-  house-high: "#571325"
-  house-top: "#6d2031"
-  rule: "rgba(250, 232, 215, 0.13)"
-  rule-strong: "rgba(250, 232, 215, 0.26)"
-  ink: "#fae8d7"
-  ink-dim: "#dcb3a8"
-  ink-faint: "#c1908c"
-  gone: "#ff5a45"
-  new: "#6fd3fa"
-  renamed: "#ffd35e"
-  kept: "#b17573"
+  house: "#002028"
+  house-deep: "#00151c"
+  house-raised: "#002a33"
+  house-high: "#013843"
+  house-top: "#124c57"
+  rule: "rgba(243, 238, 225, 0.13)"
+  rule-strong: "rgba(243, 238, 225, 0.26)"
+  ink: "#f3eee1"
+  ink-dim: "#afcacd"
+  ink-faint: "#81aab1"
+  ink-on-light: "#244f58"
+  gone: "#ffa53a"
+  new: "#b2f0a0"
+  renamed: "#edb1fb"
+  kept: "#4b838f"
 typography:
   statement:
     fontFamily: "Besley, Rockwell, Roboto Slab, Georgia, serif"
@@ -138,7 +139,7 @@ The house is the one loud thing on the page. Everything around it is flat, quiet
 The system is dark-only by brand commitment; there is no light theme and none should be drafted.
 
 **Key Characteristics:**
-- A room drenched in one deep wine, with a single warm light on the stage.
+- A room drenched in one deep teal, with a single warm light on the stage.
 - Four inks that belong to people and mean one thing each. Controls never use them.
 - Every state has its own shape as well as its own ink.
 - A Clarendon for statements and figures, a hyperlegible sans for everything read.
@@ -156,22 +157,25 @@ The system is dark-only by brand commitment; there is no light theme and none sh
 
 ### The text
 - **Ink** (`ink`): text, focus rings, and the fill of the primary button, name plates, timeline handles and error messages.
-- **Dim Ink** (`ink-dim`): secondary text. 7.2:1 or better up to High House, 5.8:1 on Top House.
+- **Dim Ink** (`ink-dim`): secondary text. 7.4:1 or better up to High House, 5.5:1 on Top House.
 - **Faint Ink** (`ink-faint`): notes and placeholders. It holds 5.0:1 up to High House; on Top House use Dim Ink instead.
+- **Ink on Light** (`ink-on-light`): secondary text on a name plate, 7.8:1.
 
 ### The people
-- **Gone** (`gone`): an empty chair, showing its red back.
+- **Gone** (`gone`): an empty chair, its orange back lit up. The complement of the room, so it is the first thing you see.
 - **New** (`new`): someone who just sat down.
 - **Renamed** (`renamed`): the same person wearing a name tag.
 - **Still here** (`kept`): everyone else, calm enough to be a crowd.
 - An account that left before the older list is a bare outline in Faint Ink.
 
 ### Named Rules
-**The Inks Belong To People Rule.** Coral, blue, yellow and rose appear only where they stand for accounts: seats, keys, timeline bars, the line through an old handle. A button, link, focus ring or error never borrows one. The one exception is the button that deletes a list for good.
+**The Inks Belong To People Rule.** Orange, green, lilac and dusty teal appear only where they stand for accounts: seats, keys, timeline bars, the line through an old handle. A button, link, focus ring or error never borrows one. The one exception is the button that deletes a list for good.
 
-**The Shape First Rule.** An empty chair, a person, a person with a tag and an outline are four different shapes. Coral, blue and yellow were checked for the common kinds of colour blindness (worst pair ΔE 19 in OKLab), but no state may rely on its ink alone.
+**The Shape First Rule.** An empty chair, a person, a person with a tag and an outline are four different shapes. All four inks were checked against each other for the three kinds of colour blindness (worst pair: orange and lilac to a tritanope, ΔE 10 in OKLab; green and orange to a deuteranope, ΔE 11.5), but no state may rely on its ink alone.
 
-**The Lightness Is Load-Bearing Rule.** Blue and yellow are much lighter than coral on purpose. Bringing the three to one lightness makes coral and yellow the same colour to a deuteranope (ΔE under 4). Don't even them out.
+**The Lightness Is Load-Bearing Rule.** Green is much lighter than orange on purpose: to a deuteranope their hues are alike and lightness is what tells them apart. Don't even them out.
+
+**The No Red Rule.** Red is out, by the owner's wish: not as the room, not as an ink, not for errors or deleting.
 
 ## Typography
 
@@ -206,19 +210,19 @@ The house takes whatever height is left, so a short window shrinks the seats rat
 
 ## Elevation & Depth
 
-Flat. Panes and rows differ by tone and hairlines. Only things that float cast a shadow (`0 20px 48px rgba(20, 0, 6, 0.6), 0 2px 8px rgba(20, 0, 6, 0.4)`): the name plate, the timeline's tip and the how-to.
+Flat. Panes and rows differ by tone and hairlines. Only things that float cast a shadow (`0 20px 48px rgba(0, 12, 16, 0.6), 0 2px 8px rgba(0, 12, 16, 0.4)`): the name plate, the timeline's tip and the centred dialogs.
 
 The stage light is the only gradient. It is where you stand, it reaches the front rows, and seats dim towards the back because of it. Seats that changed never dim.
 
 ## Shapes
 
 - **The chair back:** round on top, square at the bottom. It is the empty seat, the middle of the logo, the step numbers in the how-to and the target for dropped files.
-- **Radii:** 10px for controls, rows and plates, 18px for the how-to, 6px for keys and code.
+- **Radii:** 10px for controls, rows and plates, 18px for the centred dialogs, 6px for keys and code.
 - **The timeline's brackets** are round on the outside and square where they touch the list they mark.
 
 ## Logo
 
-Three seats in a row, seen from the stage. Two people, and between them the coral back of a chair that has just emptied. On the page it stands free beside the name in Besley 800; as an icon it sits on a wine tile (`#6d1029`). Don't add seats: at 16px three is the most that reads.
+Three seats in a row, seen from the stage. Two people, and between them the orange back of a chair that has just emptied. On the page it stands free beside the name in Besley 800; as an icon it sits on a teal tile (`#00515e`). Don't add seats: at 16px three is the most that reads.
 
 ## Components
 
@@ -239,13 +243,19 @@ Every list from left to right. The follower count runs along the top in a strip 
 Gone, New, Renamed and Still here, each a figure over its seat and name. They double as the summary and the legend. While a filter is on, they count matches.
 
 ### Account rows
-The handle and name, then what the lists prove ("First seen Sep 16, last seen Dec 9"), then a strip with one mark per list: tall if the account was in it, low if not. A renamed account shows its old handle struck through in yellow.
+The handle and name, then what the lists prove ("First seen Sep 16, last seen Dec 9"), then a strip with one mark per list: tall if the account was in it, low if not. A renamed account shows its old handle struck through in lilac.
 
 ### Buttons
 Outlined by default, filled with Ink for the one main action, bare for help. 40px tall, 44–48px under a thumb. Press scales to 0.97.
 
 ### Dialogs
-Native `<dialog>`s on High House. Your lists slides in from the right over the list of people; the how-to is centred.
+Native `<dialog>`s on High House. Your lists slides in from the right over the list of people; the how-to and copying are centred.
+
+### Copying between devices
+One screen shows the history as a run of QR codes, House ink on Ink, ten a second; the other device's camera reads them behind a square finder with a progress bar and a percentage. The sending side first shows a still code with the address, so the two are never on screen together.
+- **The code is as large as fits.** Every pixel per square is one less thing for a camera to miss. "Use larger squares" trades speed for size, at five codes a second: larger squares flicker more visibly, and that pace keeps them under the three flashes a second of WCAG 2.3.1.
+- **The words follow the device.** A phone offers "Copy from your computer", a computer "Copy to your phone", and each offers the other way round inside.
+- **It ends in the house.** When everything has arrived the dialog closes by itself and the audience files in, with a note that says how many lists came across.
 
 ### Messages
 An error is a solid block of Ink with House text, so it can't be mistaken for a kind of seat. Notes sit on High House.

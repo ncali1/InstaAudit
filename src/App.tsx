@@ -11,6 +11,7 @@ import {
 import type { Account, Snapshot } from '@shared/types'
 import { describeAttendance } from '@shared/attendance'
 import { compareLists } from '@shared/compare'
+import { describeCopy } from '@shared/copied'
 import { formatDay } from '@shared/dates'
 import { demoSnapshots } from '@shared/demo'
 import { createDragTracker, hasFiles } from '@shared/drag'
@@ -22,7 +23,9 @@ import { buildSeating, seatOf, seatStates, SeatState } from '@shared/seating'
 import { buildDeltas } from '@shared/trend'
 import { mergeSnapshots, snapshotsFromFile } from '@shared/snapshot'
 import { deleteSnapshot, exportHistory, loadSnapshots, saveSnapshots } from './history'
+import { isPhone } from './device'
 import AccountList, { type Tab } from './components/AccountList'
+import CopySheet, { type CopyWay } from './components/CopySheet'
 import House, { type HouseHandle } from './components/House'
 import ListsSheet from './components/ListsSheet'
 import ScriptPanel from './components/ScriptPanel'
@@ -34,6 +37,7 @@ import {
   LockIcon,
   Logo,
   PasteIcon,
+  PhoneIcon,
   PlusIcon,
   UploadIcon
 } from './components/icons'
@@ -49,6 +53,8 @@ const EMPTY_HOUSE = new Uint8Array(EMPTY_SEATS).fill(SeatState.Away)
 
 /** Opening the page with this at the end of its address shows the made-up audience. */
 const DEMO_HASH = '#demo'
+/** And with this, it is ready to take the lists from another device's screen. */
+const COPY_HASH = '#copy'
 
 const STATE_LABELS: Record<SeatState, string> = {
   [SeatState.Later]: '',
@@ -86,6 +92,9 @@ function App(): JSX.Element {
   const [busy, setBusy] = useState(false)
   const [howToOpen, setHowToOpen] = useState(false)
   const [listsOpen, setListsOpen] = useState(false)
+  const [copying, setCopying] = useState<CopyWay | null>(null)
+  /** Good news: what the last copy from another device brought. */
+  const [note, setNote] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
   /** False until the browser has said what is saved, so the welcome never flashes past. */
   const [loaded, setLoaded] = useState(false)
@@ -98,7 +107,9 @@ function App(): JSX.Element {
   const [enqueue] = useState(() =>
     createQueue((working) => {
       setBusy(working)
-      if (working) setError(null)
+      if (!working) return
+      setError(null)
+      setNote(null)
     })
   )
 
@@ -116,6 +127,10 @@ function App(): JSX.Element {
 
   useEffect(() => {
     if (location.hash === DEMO_HASH) openDemo()
+    if (location.hash === COPY_HASH) {
+      setCopying('receive')
+      history.replaceState(null, '', location.pathname)
+    }
     loadSnapshots()
       .then((lists) => {
         setSaved(lists)
@@ -135,14 +150,13 @@ function App(): JSX.Element {
   /** Parses the sources (nothing leaves the browser), adds what they hold to the history and
    *  selects the newest two lists. A source that fails is reported; the rest still load. */
   const add = useCallback(
-    (sources: (() => Promise<{ fileName: string; content: string; date: Date }>)[]) =>
+    (sources: (() => Promise<Snapshot[]>)[]) =>
       enqueue(async () => {
         const incoming: Snapshot[] = []
         const problems: string[] = []
         for (const read of sources) {
           try {
-            const { fileName, content, date } = await read()
-            incoming.push(...snapshotsFromFile(fileName, content, date))
+            incoming.push(...(await read()))
           } catch (err) {
             problems.push(errorMessage(err))
           }
@@ -173,11 +187,14 @@ function App(): JSX.Element {
   const handleFiles = useCallback(
     (files: File[]) =>
       add(
-        files.map((file) => async () => ({
-          fileName: file.name,
-          content: await file.text(),
-          date: new Date(file.lastModified || Date.now())
-        }))
+        files.map(
+          (file) => async () =>
+            snapshotsFromFile(
+              file.name,
+              await file.text(),
+              new Date(file.lastModified || Date.now())
+            )
+        )
       ),
     [add]
   )
@@ -196,11 +213,19 @@ function App(): JSX.Element {
             )
           }
           if (!content.trim()) throw new Error('The clipboard is empty.')
-          return { fileName: `Pasted list.${guessFormat(content)}`, content, date: new Date() }
+          return snapshotsFromFile(`Pasted list.${guessFormat(content)}`, content, new Date())
         }
       ]),
     [add]
   )
+
+  /** Lists read off another device's screen. The ones already here are left as they are. */
+  const handleReceive = (content: string): void => {
+    const lists = snapshotsFromFile('history.json', content, new Date())
+    const fresh = lists.filter((list) => !saved.some((s) => s.id === list.id))
+    setCopying(null)
+    add([async () => fresh]).then(() => setNote(describeCopy(lists.length, fresh.length)))
+  }
 
   const handleDelete = useCallback(async (id: string) => {
     setError(null)
@@ -325,8 +350,9 @@ function App(): JSX.Element {
   const pickFiles = (): void => inputRef.current?.click()
   const dragsFiles = (e: DragEvent): boolean => hasFiles(e.dataTransfer.types)
 
-  const addButton = (
-    <button className="primary" disabled={busy} onClick={pickFiles}>
+  const phone = isPhone()
+  const addList = (main: boolean): JSX.Element => (
+    <button className={main ? 'primary' : ''} disabled={busy} onClick={pickFiles}>
       <PlusIcon />
       {busy ? 'Adding…' : 'Add list'}
     </button>
@@ -335,6 +361,12 @@ function App(): JSX.Element {
     <button disabled={busy} onClick={handlePaste}>
       <PasteIcon />
       Paste
+    </button>
+  )
+  const copyButton = (
+    <button className={phone ? 'primary' : ''} onClick={() => setCopying('receive')}>
+      <PhoneIcon />
+      Copy from your {phone ? 'computer' : 'phone'}
     </button>
   )
   const privacy = (
@@ -420,7 +452,7 @@ function App(): JSX.Element {
                   Your lists
                 </button>
                 {pasteButton}
-                {addButton}
+                {addList(true)}
               </div>
             )}
           </div>
@@ -430,6 +462,12 @@ function App(): JSX.Element {
           <p className="demo-note">
             This audience is made up, so you can look around.
             <button onClick={closeDemo}>Close it</button>
+          </p>
+        )}
+        {note && (
+          <p className="demo-note" role="status">
+            {note}
+            <button onClick={() => setNote(null)}>OK</button>
           </p>
         )}
         {error && (
@@ -512,8 +550,11 @@ function App(): JSX.Element {
               </p>
             </div>
             <div className="welcome-actions">
-              {addButton}
+              {/* The scan scripts need a computer, so a phone's lists come from there. */}
+              {phone && copyButton}
+              {addList(!phone)}
               {pasteButton}
+              {!phone && copyButton}
               <button className="ghost look-around" onClick={openDemo}>
                 Look around with a made-up audience
               </button>
@@ -557,7 +598,7 @@ function App(): JSX.Element {
             Your lists
           </button>
           {pasteButton}
-          {addButton}
+          {addList(true)}
         </nav>
       )}
 
@@ -583,6 +624,17 @@ function App(): JSX.Element {
         }}
         onDelete={handleDelete}
         onExport={() => exportHistory(saved)}
+        onCopy={() => {
+          setListsOpen(false)
+          setCopying(phone ? 'receive' : 'send')
+        }}
+      />
+      <CopySheet
+        way={copying}
+        onWay={setCopying}
+        snapshots={saved}
+        onReceive={handleReceive}
+        address={`${location.origin}${location.pathname}${COPY_HASH}`}
       />
       <ScriptPanel open={howToOpen} onClose={() => setHowToOpen(false)} />
     </div>
