@@ -15,6 +15,12 @@ const MAGIC = 'IA1:'
 const PRINT = 8
 const HEADER = PRINT + 2 + 4 + 2
 const MAX_BLOCKS = 0xffff
+/** The most bytes one transfer may carry. A real packed history is far smaller (and would take
+ *  half an hour of codes at this size), but a code's header comes from whatever the camera saw,
+ *  so without a limit one hostile code could make the receiver set aside hundreds of megabytes
+ *  and spend seconds on every frame. */
+export const MAX_FRAME_BYTES = 2 * 1024 * 1024
+const TOO_MUCH = 'There is too much here to copy with the camera.'
 
 export interface FrameSender {
   /** How many blocks there are, so at least how many codes it takes. */
@@ -61,7 +67,7 @@ export async function createSender(
   blockSize: number
 ): Promise<FrameSender> {
   const count = Math.max(1, Math.ceil(bytes.length / blockSize))
-  if (count > MAX_BLOCKS) throw new Error('There is too much here to copy with the camera.')
+  if (count > MAX_BLOCKS || bytes.length > MAX_FRAME_BYTES) throw new Error(TOO_MUCH)
   const words = blockSize / 4
   const padded = new Uint8Array(count * blockSize)
   padded.set(bytes)
@@ -106,6 +112,10 @@ export interface FrameReceiver {
 
 export function createReceiver(): FrameReceiver {
   let key = ''
+  /** A different transfer seen once, waiting for a second code to show it's really there, and
+   *  the code it was seen in, taken in once it is. */
+  let candidate = ''
+  let candidateText = ''
   let count = 0
   let known = 0
   /** Row n is the mix whose first block is n, as in Gaussian elimination. */
@@ -131,7 +141,7 @@ export function createReceiver(): FrameReceiver {
     return new Uint8Array(whole.buffer, 0, length)
   }
 
-  return {
+  const receiver: FrameReceiver = {
     progress: () => (count === 0 ? 0 : known / count),
     async accept(text) {
       if (!text.startsWith(MAGIC)) return null
@@ -143,11 +153,28 @@ export function createReceiver(): FrameReceiver {
       const seq = view.getUint16(HEADER - 2)
       const blockSize = code.length - HEADER
       if (blockCount === 0 || Math.max(1, Math.ceil(length / blockSize)) !== blockCount) return null
+      if (length > MAX_FRAME_BYTES) return null
 
-      // Other lists, or the same ones cut another way, start over.
+      // Other lists, or the same ones cut another way, start over: but only once a second code
+      // of them is seen, so one stray or misread code can't throw away a transfer nearly done.
       const print = code.subarray(0, PRINT)
-      const nextKey = `${print.join()}/${blockSize}`
-      if (nextKey !== key) start(nextKey, blockCount)
+      const nextKey = `${print.join()}/${blockSize}/${blockCount}/${length}`
+      if (nextKey !== key) {
+        if (count > 0 && nextKey !== candidate) {
+          candidate = nextKey
+          candidateText = text
+          return null
+        }
+        const held = nextKey === candidate ? candidateText : ''
+        candidate = candidateText = ''
+        start(nextKey, blockCount)
+        if (held) {
+          const done = await receiver.accept(held)
+          if (done) return done
+        }
+      } else {
+        candidate = candidateText = ''
+      }
       if (known === count) return null
 
       const row: Row = {
@@ -176,4 +203,5 @@ export function createReceiver(): FrameReceiver {
       return null
     }
   }
+  return receiver
 }

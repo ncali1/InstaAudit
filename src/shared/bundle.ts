@@ -15,6 +15,9 @@ interface Bundle {
  *  run, would freeze the tab. Both sit far above any real history, which writes each account once. */
 export const MAX_UNPACKED_BYTES = 32 * 1024 * 1024
 export const MAX_UNPACKED_ACCOUNTS = 2_000_000
+/** The text the accounts add up to once written out: a name in many lists is written in each. */
+export const MAX_UNPACKED_TEXT = 64 * 1024 * 1024
+export const MAX_UNPACKED_LISTS = 10_000
 
 const TOO_BIG = 'There is more here than InstaAudit can take in at once.'
 const NOT_A_HISTORY = 'These lists couldn’t be read. Try copying them again.'
@@ -77,6 +80,7 @@ function asBundle(value: unknown): Bundle {
     FORMATS.has(list[2]) &&
     isCounts(list[3])
   if (!Array.isArray(lists) || !lists.every(goodList)) throw new Error(NOT_A_HISTORY)
+  if (lists.length > MAX_UNPACKED_LISTS) throw new Error(TOO_BIG)
   return value as Bundle
 }
 
@@ -129,15 +133,17 @@ export async function unpackHistory(bytes: Uint8Array<ArrayBuffer>): Promise<str
   const { people, lists } = asBundle(parsed)
   const [usernames, ids, fullNames] = people
   let total = 0
+  let written = 0
   return JSON.stringify({
     instaAuditHistory: 1,
     snapshots: lists.map(([fileName, loadedAt, format, runs]) => {
       const accounts: { username: string; id: string; fullName: string }[] = []
       for (let r = 0; r < runs.length; r += 2) {
-        // A run can't reach past the people there are.
+        // A run can't reach past the people there are; one that starts past them adds nothing.
         const end = Math.min(runs[r] + runs[r + 1], usernames.length)
         for (let n = runs[r]; n < end; n++) {
-          if (++total > MAX_UNPACKED_ACCOUNTS) throw new Error(TOO_BIG)
+          written += usernames[n].length + ids[n].length + fullNames[n].length
+          if (++total > MAX_UNPACKED_ACCOUNTS || written > MAX_UNPACKED_TEXT) throw new Error(TOO_BIG)
           accounts.push({ username: usernames[n], id: ids[n], fullName: fullNames[n] })
         }
       }

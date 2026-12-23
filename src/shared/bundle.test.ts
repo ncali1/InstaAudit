@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_UNPACKED_ACCOUNTS, MAX_UNPACKED_BYTES, packHistory, unpackHistory } from './bundle'
+import {
+  MAX_UNPACKED_ACCOUNTS,
+  MAX_UNPACKED_BYTES,
+  MAX_UNPACKED_LISTS,
+  MAX_UNPACKED_TEXT,
+  packHistory,
+  unpackHistory
+} from './bundle'
 import { demoSnapshots } from './demo'
 import { makeSnapshot, serializeHistory, snapshotsFromFile } from './snapshot'
 import type { Snapshot } from './types'
@@ -64,6 +71,27 @@ describe('unpacking what the camera saw', () => {
     const runs = Array.from({ length: MAX_UNPACKED_ACCOUNTS + 1 }, () => [0, 1]).flat()
     const bytes = await deflate(JSON.stringify({ v: 1, people, lists: [['a.txt', '2026-01-01', 'txt', runs]] }))
     await expect(unpackHistory(bytes)).rejects.toThrow('more here than InstaAudit can take in')
+  })
+
+  it('stops one long name repeated in list after list', async () => {
+    const name = 'a'.repeat(1024 * 1024)
+    const lists = Array.from({ length: MAX_UNPACKED_TEXT / name.length + 1 }, (_, i) => [`${i}.txt`, '2026-01-01', 'txt', [0, 1]])
+    const bytes = await deflate(JSON.stringify({ v: 1, people: [[name], [''], ['']], lists }))
+    await expect(unpackHistory(bytes)).rejects.toThrow('more here than InstaAudit can take in')
+  })
+
+  it('stops too many lists, even empty ones', async () => {
+    const lists = Array.from({ length: MAX_UNPACKED_LISTS + 1 }, () => ['a.txt', '2026-01-01', 'txt', []])
+    const bytes = await deflate(JSON.stringify({ v: 1, people: [[], [], []], lists }))
+    await expect(unpackHistory(bytes)).rejects.toThrow('more here than InstaAudit can take in')
+  })
+
+  it('reads runs that are empty or reach past the people there are as adding nothing more', async () => {
+    const people = [['ann', 'bob'], ['1', '2'], ['Ann', 'Bob']]
+    const runs = [5, 1_000_000, 0, 0, 1, 99]
+    const bytes = await deflate(JSON.stringify({ v: 1, people, lists: [['a.txt', '2026-01-01', 'txt', runs]] }))
+    const { snapshots } = JSON.parse(await unpackHistory(bytes)) as { snapshots: { accounts: { username: string }[] }[] }
+    expect(snapshots[0]?.accounts.map((a) => a.username)).toEqual(['bob'])
   })
 
   it.each([
