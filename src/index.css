@@ -1,45 +1,40 @@
 /* Self-hosted variable fonts (SIL Open Font License). Kept local so the page loads nothing from
    another origin: the CSP allows only 'self', and the app promises it contacts no one.
-   Overpass descends from highway signage and reads well small; Sofia Sans Condensed sets the
-   station names and figures, the way a transit diagram labels its stops. */
+   Besley is a Clarendon, the letter of playbills and theatre tickets; it sets statements and
+   figures. Atkinson Hyperlegible Next sets everything else: it was drawn so that I, l, 1, O and 0
+   can't be mistaken for each other, which is exactly what a list of @handles needs. */
 @font-face {
-  font-family: 'Overpass';
-  src: url('./assets/fonts/overpass-latin.woff2') format('woff2');
-  font-weight: 100 900;
+  font-family: 'Besley';
+  src: url('./assets/fonts/besley-latin.woff2') format('woff2');
+  font-weight: 400 900;
   font-display: swap;
-  /* Overpass's own metrics put its capitals above the middle of the line box, so every label sat
-     high in its button. These centre the cap height without changing the line height. */
-  ascent-override: 98%;
-  descent-override: 28%;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
     U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Overpass';
-  src: url('./assets/fonts/overpass-latin-ext.woff2') format('woff2');
-  font-weight: 100 900;
+  font-family: 'Besley';
+  src: url('./assets/fonts/besley-latin-ext.woff2') format('woff2');
+  font-weight: 400 900;
   font-display: swap;
-  ascent-override: 98%;
-  descent-override: 28%;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
-    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113,
     U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-  font-family: 'Sofia Sans Condensed';
-  src: url('./assets/fonts/sofia-sans-condensed-latin.woff2') format('woff2');
-  font-weight: 100 900;
+  font-family: 'Atkinson Next';
+  src: url('./assets/fonts/atkinson-next-latin.woff2') format('woff2');
+  font-weight: 200 800;
   font-display: swap;
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
     U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Sofia Sans Condensed';
-  src: url('./assets/fonts/sofia-sans-condensed-latin-ext.woff2') format('woff2');
-  font-weight: 100 900;
+  font-family: 'Atkinson Next';
+  src: url('./assets/fonts/atkinson-next-latin-ext.woff2') format('woff2');
+  font-weight: 200 800;
   font-display: swap;
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
-    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113,
     U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
@@ -49,58 +44,45 @@
   font-display: swap;
 }
 
-/* Midnight transit. The ground is enamel blue, text porcelain. Each line ink has one job and
-   never borrows another's: cobalt is your line and every control, scarlet is who left, amber
-   who renamed, green who is new. Left/new also differ by position (below/above the line) and
-   sign, so the pair never relies on red versus green alone. */
+/* A dark auditorium. The room is deep wine and the light in it is warm. Four inks belong to
+   people and mean one thing each, in the house, the timeline and the lists alike: coral is an
+   empty seat, blue someone new, yellow someone renamed, dusty rose everyone still here. Controls
+   never borrow them; they use the ink of the text. Each state also has its own shape. */
 :root {
-  --enamel: #0b1230;
-  --enamel-deep: #070c22;
-  --enamel-raised: #111b42;
-  --enamel-high: #18245a;
-  --rule: rgba(245, 243, 234, 0.1);
-  --rule-strong: rgba(245, 243, 234, 0.2);
-  --porcelain: #f5f3ea;
-  --porcelain-dim: #b4bddb;
-  --porcelain-faint: #7f8bb4;
+  --house: #300411;
+  --house-deep: #23020a;
+  --house-raised: #410919;
+  --house-high: #571325;
+  --house-top: #6d2031;
+  --rule: rgba(250, 232, 215, 0.13);
+  --rule-strong: rgba(250, 232, 215, 0.26);
+  --ink: #fae8d7;
+  --ink-dim: #dcb3a8;
+  --ink-faint: #c1908c;
 
-  --cobalt: #3d7bff;
-  --cobalt-bright: #6b9bff;
-  --cobalt-soft: rgba(61, 123, 255, 0.16);
-  /* Filled controls carry white labels, so their cobalt is a step deeper: 5.0:1, and 5.9:1 on
-     hover, which darkens rather than lightens. */
-  --cobalt-fill: #2f66e8;
-  --cobalt-fill-hover: #285bd8;
-  --scarlet: #ff4b55;
-  --scarlet-soft: rgba(255, 75, 85, 0.14);
-  --scarlet-hover: #ff6a72;
-  --scarlet-ink: #ffd9db;
-  --amber: #ffc20e;
-  --amber-soft: rgba(255, 194, 14, 0.14);
-  --amber-ink: #ffeab0;
-  --green: #2ecc71;
-  --green-soft: rgba(46, 204, 113, 0.14);
+  --gone: #ff5a45;
+  --new: #6fd3fa;
+  --renamed: #ffd35e;
+  --kept: #b17573;
 
-  --shadow-raised: 0 18px 40px rgba(2, 5, 18, 0.55), 0 2px 6px rgba(2, 5, 18, 0.4);
+  --shadow-raised: 0 20px 48px rgba(20, 0, 6, 0.6), 0 2px 8px rgba(20, 0, 6, 0.4);
 
-  --font-text: 'Overpass', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-sign: 'Sofia Sans Condensed', 'Overpass', system-ui, sans-serif;
+  --font-text: 'Atkinson Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-bill: 'Besley', Rockwell, 'Roboto Slab', Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 16px;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 18px;
 
-  /* Ease-out for anything answering the user; ease-in-out only for the line tracing across the
-     map. Hover in 150ms, out 120ms. */
+  /* Ease-out for anything answering the user. Hover in 150ms, out 120ms. */
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --m-in: 150ms;
   --m-out: 120ms;
   --m-press: 120ms;
 
   color-scheme: dark;
-  accent-color: var(--cobalt);
+  accent-color: var(--ink);
 }
 
 * {
@@ -109,24 +91,24 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  scrollbar-color: var(--enamel-high) var(--enamel-deep);
+  scrollbar-color: var(--house-top) transparent;
 }
 
 body {
   margin: 0;
   font-family: var(--font-text);
-  font-size: 15px;
-  line-height: 1.5;
-  background: var(--enamel);
-  color: var(--porcelain);
+  font-size: 16px;
+  line-height: 1.45;
+  background: var(--house);
+  color: var(--ink);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   font-variant-numeric: tabular-nums;
 }
 
 ::selection {
-  background: var(--cobalt);
-  color: var(--porcelain);
+  background: var(--ink);
+  color: var(--house);
 }
 
 ::-webkit-scrollbar {
@@ -137,9 +119,9 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--enamel-high);
+  background: var(--house-top);
   border-radius: 10px;
-  border: 2px solid var(--enamel);
+  border: 2px solid var(--house);
 }
 
 button,
@@ -149,7 +131,7 @@ input {
 }
 
 input {
-  caret-color: var(--cobalt-bright);
+  caret-color: var(--ink);
 }
 
 button {
@@ -158,7 +140,7 @@ button {
 }
 
 a {
-  color: var(--cobalt-bright);
+  color: var(--ink);
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
   text-underline-offset: 3px;
@@ -175,7 +157,7 @@ code {
   font-size: 0.86em;
   padding: 1px 5px;
   border-radius: 5px;
-  background: var(--enamel-high);
+  background: var(--house-top);
 }
 
 ul,
@@ -198,7 +180,7 @@ h3 {
 }
 
 :focus-visible {
-  outline: 2px solid var(--cobalt-bright);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 

@@ -36,7 +36,7 @@ function ScriptPanel({ open, onClose }: Props): JSX.Element {
       }}
     >
       <div className="howto-panel">
-        <header className="howto-header">
+        <header className="sheet-header">
           <h2 id="howto-title">How to get your followers list</h2>
           <button className="icon-button" aria-label="Close" onClick={onClose}>
             <CloseIcon />

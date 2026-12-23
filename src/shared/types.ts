@@ -1,8 +1,5 @@
 export type ListFormat = 'json' | 'csv' | 'txt'
 
-/** Which side of the comparison a snapshot is used as: A is the older list, B the newer. */
-export type Slot = 'a' | 'b'
-
 export interface Account {
   username: string
   /** Stable per-account id. Present in third-party/private-API exports, absent from Instagram's

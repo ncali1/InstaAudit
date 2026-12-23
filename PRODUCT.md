@@ -21,8 +21,8 @@ last time?" in seconds, and the answer can be trusted.
 ## Positioning
 
 Everything happens in the browser. Lists are parsed locally and kept in IndexedDB, nothing is
-uploaded, and no third party is contacted (the CSP allows only 'self'; avatars are identicons
-drawn from the handle). Renames are detected through stable account ids, so a changed handle is
+uploaded, and no third party is contacted (the CSP allows only 'self', and no profile
+pictures are loaded). Renames are detected through stable account ids, so a changed handle is
 not reported as an unfollow.
 
 ## Operating Context
@@ -36,8 +36,10 @@ not reported as an unfollow.
 ## Capabilities and Constraints
 
 - Static Vite + React app, deployed to GitHub Pages. No backend.
-- Snapshot history with A/B selection, a trend chart, results tabs (Not in B / Renamed / New in
-  B), search with the "/" shortcut, copy one or all usernames, CSV download, and links to profiles.
+- Snapshot history, a timeline for picking any two lists, and a seat for every account that was ever
+  in one. Results in four lists (Gone / New / Renamed / Still here), search with the "/" shortcut,
+  copy one or all usernames, CSV download, and links to profiles.
+- A made-up audience for looking around without a list. It is labelled as such and never saved.
 - Rename detection needs ids in both lists; the official export lacks them.
 - Fonts are self-hosted; nothing loads from another origin.
 

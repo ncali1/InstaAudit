@@ -2,17 +2,19 @@
 
 See who stopped following you on Instagram, and when.
 
-Add your followers list now and again later. Each list becomes a station on your follower line,
-and InstaAudit shows who left, who joined and who changed their @handle between any two of them.
+Add your followers list now and again later. Every account in it gets a seat in an auditorium,
+seen from the stage, and InstaAudit shows whose seat is empty, who just sat down and who changed
+their @handle between any two lists.
 
-**Live:** https://ncali1.github.io/InstaAudit/
+**Live:** https://ncali1.github.io/InstaAudit/ (or
+[look around with a made-up audience](https://ncali1.github.io/InstaAudit/#demo))
 
 ## Private by construction
 
 - Everything runs in your browser. Lists are read locally and kept in the browser's IndexedDB.
   Nothing is uploaded.
 - The page contacts no other site. Its Content Security Policy allows only its own origin, the
-  fonts are self-hosted, and avatars are patterns drawn from each handle, not Instagram pictures.
+  fonts are self-hosted, and no profile pictures are loaded.
 - History stays in the browser where you added it. To move it to another computer, use
   **Export history** and add that file there.
 
@@ -39,11 +41,13 @@ account appears as one that left plus one that joined, not as a rename.
 
 - **Add lists** with **Add list**, **Paste**, or by dropping `.json`, `.csv` or `.txt` files
   anywhere on the page. The date comes from the file name when there is one.
-- **Compare** any two snapshots: pick A and B in the snapshot list, or select a station on the
-  line to compare it with the one before.
-- **Read the result** in three lists: *Not in B* (left, or the account was deactivated or
-  banned), *Renamed*, and *New in B*. Filter with `/`, copy one handle or the whole list, open
-  profiles, or download the list as CSV.
+- **Compare** any two lists by dragging either end of the timeline, or press **Compare** beside
+  one in **Your lists** to compare it with the one before.
+- **Read the result** in the house or in its four lists: *Gone* (left, or the account was
+  deactivated or banned), *New*, *Renamed* and *Still here*. Point at a row to light up its seat,
+  or pick a seat to find its row.
+- **Find someone** with `/`. The filter searches all four lists, so it also answers "do they still
+  follow me?". Copy one handle or the whole list, open profiles, or download the list as CSV.
 
 ## Development
 
@@ -59,8 +63,8 @@ npm run preview  # serve the built site
 
 | Path | What it holds |
 | --- | --- |
-| `src/App.tsx`, `src/components/` | The interface. `RouteMap.tsx` draws the follower line. |
-| `src/shared/` | Parsing, comparison, snapshots and trend logic, with tests beside each file |
+| `src/App.tsx`, `src/components/` | The interface. `House.tsx` and `housePainter.ts` draw the auditorium. |
+| `src/shared/` | Parsing, comparison, snapshots, seating and trend logic, with tests beside each file |
 | `src/history.ts` | IndexedDB storage and history export |
 | `src/scripts/` | The scan code shared by the console script and the userscript |
 | `vite.config.ts` | Builds both scripts from that one scan file |
