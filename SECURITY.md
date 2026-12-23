@@ -17,4 +17,5 @@ Reports are especially welcome for:
 
 - the scan scripts in `src/scripts/`, which run inside a logged-in instagram.com session
 - parsing of imported files (`src/shared/parse.ts`, `src/shared/snapshot.ts`)
+- reading lists from another device's screen (`src/shared/frames.ts`, `src/shared/bundle.ts`)
 - anything that could make data leave the browser

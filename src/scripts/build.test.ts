@@ -53,6 +53,8 @@ describe('console script (virtual:console-script)', () => {
 
 describe('production build', () => {
   let userscript: string | undefined
+  let serviceWorker: string | undefined
+  let page = ''
   let bundledJs = ''
 
   beforeAll(async () => {
@@ -65,6 +67,11 @@ describe('production build', () => {
     for (const file of outputs.flatMap(output => output.output)) {
       if (file.type === 'chunk') {
         bundledJs += file.code
+      } else if (file.fileName === 'index.html') {
+        page = typeof file.source === 'string' ? file.source : new TextDecoder().decode(file.source)
+      } else if (file.fileName === 'sw.js') {
+        serviceWorker =
+          typeof file.source === 'string' ? file.source : new TextDecoder().decode(file.source)
       } else if (file.fileName === 'instaaudit.user.js') {
         userscript =
           typeof file.source === 'string' ? file.source : new TextDecoder().decode(file.source)
@@ -104,5 +111,33 @@ describe('production build', () => {
     expect(bundledJs).toContain('InstaAudit followers scan')
     expect(bundledJs).toContain('scanFollowers')
     expect(bundledJs).not.toContain(PLACEHOLDER)
+  })
+
+  // The userscript runs in the user's logged-in instagram.com session, so it must always come
+  // fresh from the site: a copy kept by the offline worker would keep running old code there.
+  it('keeps the app for offline use, but never the userscript', () => {
+    expect(serviceWorker).toBeDefined()
+    const code = serviceWorker ?? ''
+    expect(code).not.toContain('@@VERSION@@')
+    expect(code).not.toContain('@@FILES@@')
+    const list = code.match(/const FILES = (\[[\s\S]*?\])/)
+    expect(list).not.toBeNull()
+    const files = JSON.parse(list?.[1] ?? '[]') as string[]
+    expect(files).toContain('./')
+    expect(files.some(file => file.startsWith('assets/'))).toBe(true)
+    expect(files.filter(file => file.endsWith('.user.js'))).toEqual([])
+    // And the worker refuses to answer for it even if a later change put it in FILES.
+    expect(code).toContain("url.pathname.endsWith('.user.js')) return")
+
+    // Everything the page loads is kept, and the worker's own version check finds it all: it
+    // refuses a copy whose page names an asset that isn't in FILES.
+    const check = code.match(/page\.matchAll\((\/.*\/g)\)/)
+    expect(check).not.toBeNull()
+    const pattern = new Function(`return ${check?.[1]}`)() as RegExp
+    const named = [...page.matchAll(pattern)].map(match => match[1])
+    const loaded = [...page.matchAll(/(?:src|href)="\.\/(assets\/[^"]+)"/g)].map(match => match[1])
+    expect(loaded.some(file => file.endsWith('.css'))).toBe(true)
+    expect(named.sort()).toEqual(loaded.sort())
+    for (const file of loaded) expect(files).toContain(file)
   })
 })

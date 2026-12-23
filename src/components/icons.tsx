@@ -8,51 +8,17 @@ const stroke = {
   strokeLinejoin: 'round'
 } as const
 
-/** A cobalt line running through an interchange, with a scarlet branch peeling away: the
- *  follower line and the ones who got off. */
+/** Three seats in a row, seen from the stage. The one in the middle has just emptied. */
 export function Logo(): JSX.Element {
   return (
     <svg className="logo" viewBox="0 0 40 40" aria-hidden="true">
-      <rect width="40" height="40" rx="10" fill="#18245a" />
-      <path d="M6 25h9l6-6h13" fill="none" stroke="#3d7bff" strokeWidth="4" strokeLinecap="round" />
-      <path d="M21 19l7 7h6" fill="none" stroke="#ff4b55" strokeWidth="4" strokeLinecap="round" />
-      <circle cx="21" cy="19" r="5" fill="#0b1230" stroke="#f5f3ea" strokeWidth="2.6" />
-    </svg>
-  )
-}
-
-/** A short line through three stations: the compare view. */
-export function LineIcon(): JSX.Element {
-  return (
-    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" {...stroke}>
-      <path d="M3 15h5l4-4h9" />
-      <circle cx="4" cy="15" r="1.6" />
-      <circle cx="12" cy="11" r="2.4" />
-      <circle cx="20" cy="11" r="1.6" />
-    </svg>
-  )
-}
-
-/** A vertical strip of stops: the snapshots list. */
-export function StopsIcon(): JSX.Element {
-  return (
-    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" {...stroke}>
-      <path d="M7 4v16" />
-      <circle cx="7" cy="6" r="2" />
-      <circle cx="7" cy="12" r="2" />
-      <circle cx="7" cy="18" r="2" />
-      <path d="M12 6h8M12 12h8M12 18h6" />
-    </svg>
-  )
-}
-
-/** Two lists side by side with an arrow between them: A compared with B. */
-export function CompareIcon(): JSX.Element {
-  return (
-    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" {...stroke}>
-      <rect x="3" y="4" width="6" height="16" rx="1.5" />
-      <rect x="15" y="4" width="6" height="16" rx="1.5" />
-      <path d="M10.5 12h3M12 10.5l1.5 1.5-1.5 1.5" />
+      <g fill="var(--ink)">
+        <circle cx="7" cy="11" r="5" />
+        <path d="M1 34v-8a6 6 0 0 1 12 0v8z" />
+        <circle cx="33" cy="11" r="5" />
+        <path d="M27 34v-8a6 6 0 0 1 12 0v8z" />
+      </g>
+      <path fill="var(--gone)" d="M14.5 34V21.5a5.5 5.5 0 0 1 11 0V34z" />
     </svg>
   )
 }
@@ -63,16 +29,6 @@ export function UploadIcon(): JSX.Element {
       <path d="M12 16V4" />
       <path d="M7 9l5-5 5 5" />
       <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
-    </svg>
-  )
-}
-
-export function FileIcon(): JSX.Element {
-  return (
-    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" {...stroke}>
-      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-      <path d="M14 3v5h5" />
-      <path d="M9 13h6M9 17h4" />
     </svg>
   )
 }
@@ -164,6 +120,33 @@ export function CloseIcon(): JSX.Element {
   return (
     <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" {...stroke}>
       <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  )
+}
+
+/** A short stack of lists: everything you have added. */
+export function ListsIcon(): JSX.Element {
+  return (
+    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" {...stroke}>
+      <rect x="4" y="9" width="16" height="11" rx="2" />
+      <path d="M6.5 6h11M9 3h6" />
+    </svg>
+  )
+}
+
+export function TrashIcon(): JSX.Element {
+  return (
+    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" {...stroke}>
+      <path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7" />
+    </svg>
+  )
+}
+
+export function PhoneIcon(): JSX.Element {
+  return (
+    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" {...stroke}>
+      <rect x="7" y="3" width="10" height="18" rx="2.2" />
+      <path d="M11 17.8h2" />
     </svg>
   )
 }
