@@ -44,6 +44,7 @@ not reported as an unfollow.
   in one. Results in four lists (Gone / New / Renamed / Still here), search with the "/" shortcut,
   copy one or all usernames, CSV download, and links to profiles.
 - A made-up audience for looking around without a list. It is labelled as such and never saved.
+- Opens without a connection after the first visit. With one, the newest version always wins.
 - No sync: each device has its own copy, as new as the last time it was copied. Copying again adds
   only the lists that are missing. A server for this would break the promise that nothing is
   uploaded.

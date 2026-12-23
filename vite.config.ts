@@ -1,4 +1,5 @@
-import { readFileSync } from 'fs'
+import { createHash } from 'crypto'
+import { readdirSync, readFileSync } from 'fs'
 import { resolve } from 'path'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
@@ -46,6 +47,41 @@ function instaScripts(): Plugin {
   }
 }
 
+/** Writes `sw.js`, which keeps the whole app for use without a connection: everything the build
+ *  makes and everything in public/, but not the userscript, which is for another place. */
+function offlineCopy(): Plugin {
+  return {
+    name: 'offline-copy',
+    apply: 'build',
+    generateBundle: {
+      // After Vite has added the page itself.
+      order: 'post',
+      handler(_options, bundle) {
+        const contents = new Map<string, string | Uint8Array>()
+        for (const [name, file] of Object.entries(bundle)) {
+          if (name.endsWith('.user.js')) continue
+          contents.set(name, file.type === 'chunk' ? file.code : file.source)
+        }
+        for (const name of readdirSync('public')) contents.set(name, readFileSync(`public/${name}`))
+        const worker = readFileSync('src/sw.js', 'utf-8')
+
+        const hash = createHash('sha256').update(worker)
+        const names = [...contents.keys()].sort()
+        for (const name of names) hash.update(name).update(contents.get(name) as string)
+        // The page is kept under the address it is opened at.
+        const files = names.map((name) => (name === 'index.html' ? './' : name))
+        this.emitFile({
+          type: 'asset',
+          fileName: 'sw.js',
+          source: worker
+            .replace('@@VERSION@@', () => hash.digest('hex').slice(0, 12))
+            .replace("['@@FILES@@']", () => JSON.stringify(files, null, 2))
+        })
+      }
+    }
+  }
+}
+
 export default defineConfig({
   // Relative asset paths, so the built site works from a domain root or a sub-folder alike.
   base: './',
@@ -62,5 +98,5 @@ export default defineConfig({
     // transform cache), and the suite is small enough that running them in turn costs nothing.
     fileParallelism: false
   },
-  plugins: [react(), instaScripts()]
+  plugins: [react(), instaScripts(), offlineCopy()]
 })

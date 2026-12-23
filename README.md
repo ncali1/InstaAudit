@@ -60,6 +60,9 @@ The scan scripts need a computer, but you can carry the results with you.
    Screen keeps its own lists, separate from Safari's.
 3. On the phone, press **Copy from your computer** and point it at the moving code.
 
+After the first visit it opens without a connection too, on the phone and on the computer. When
+there is one, you always get the newest version.
+
 Everything you have added is copied: about 4 seconds for eight lists of 900 followers. After your
 next scan, do it again; lists that are already on the phone stay as they are. It works the other
 way round too, with a webcam. Without a camera, use **Export history** and add that file on the
@@ -86,8 +89,9 @@ npm run preview  # serve the built site
 | `src/shared/` | Parsing, comparison, snapshots, seating and trend logic, with tests beside each file |
 | `src/history.ts` | IndexedDB storage and history export |
 | `src/shared/bundle.ts`, `src/shared/frames.ts`, `src/camera.ts` | Copying a history from one screen to another device's camera |
+| `src/sw.js`, `src/offline.ts` | The copy of the app that opens without a connection. Only the built site has it, so use `npm run preview` to try it. |
 | `src/scripts/` | The scan code shared by the console script and the userscript |
-| `vite.config.ts` | Builds both scripts from that one scan file |
+| `vite.config.ts` | Builds both scripts from that one scan file, and lists the files to keep for offline use |
 | `PRODUCT.md`, `DESIGN.md` | Product brief and design system |
 
 If a scan breaks after an Instagram change, start with the `SCAN` settings at the top of
