@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { packHistory, unpackHistory } from './bundle'
+import { MAX_UNPACKED_ACCOUNTS, MAX_UNPACKED_BYTES, packHistory, unpackHistory } from './bundle'
 import { demoSnapshots } from './demo'
 import { makeSnapshot, serializeHistory, snapshotsFromFile } from './snapshot'
 import type { Snapshot } from './types'
@@ -43,5 +43,45 @@ describe('packing a history', () => {
 
   it('refuses bytes that are not a packed history', async () => {
     await expect(unpackHistory(new Uint8Array([1, 2, 3]))).rejects.toThrow()
+  })
+})
+
+/** Deflates `text` the way a packed history is, without checking what it says. */
+const deflate = async (text: string): Promise<Uint8Array<ArrayBuffer>> => {
+  const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('deflate-raw'))
+  return new Uint8Array(await new Response(stream).arrayBuffer())
+}
+
+describe('unpacking what the camera saw', () => {
+  it('stops a small code that inflates past the limit, without inflating all of it', async () => {
+    const bomb = await deflate(' '.repeat(MAX_UNPACKED_BYTES + 1))
+    expect(bomb.length).toBeLessThan(64 * 1024)
+    await expect(unpackHistory(bomb)).rejects.toThrow('more here than InstaAudit can take in')
+  })
+
+  it('stops lists that repeat one run to multiply the accounts', async () => {
+    const people = [['ann'], ['1'], ['Ann']]
+    const runs = Array.from({ length: MAX_UNPACKED_ACCOUNTS + 1 }, () => [0, 1]).flat()
+    const bytes = await deflate(JSON.stringify({ v: 1, people, lists: [['a.txt', '2026-01-01', 'txt', runs]] }))
+    await expect(unpackHistory(bytes)).rejects.toThrow('more here than InstaAudit can take in')
+  })
+
+  it.each([
+    ['not JSON', 'hello'],
+    ['not an object', '42'],
+    ['no people', JSON.stringify({ v: 1, lists: [] })],
+    ['columns of different lengths', JSON.stringify({ v: 1, people: [['a'], [], ['A']], lists: [] })],
+    ['a name that is not text', JSON.stringify({ v: 1, people: [[7], ['1'], ['A']], lists: [] })],
+    ['no lists', JSON.stringify({ v: 1, people: [[], [], []] })],
+    ['an unknown format', JSON.stringify({ v: 1, people: [[], [], []], lists: [['a', 'b', 'exe', []]] })],
+    ['a negative run', JSON.stringify({ v: 1, people: [[], [], []], lists: [['a', 'b', 'txt', [-1, 1]]] })],
+    ['an odd number of run counts', JSON.stringify({ v: 1, people: [[], [], []], lists: [['a', 'b', 'txt', [0]]] })]
+  ])('refuses a bundle with %s, with a message rather than a crash', async (_what, text) => {
+    await expect(unpackHistory(await deflate(text))).rejects.toThrow('couldn’t be read')
+  })
+
+  it('still says when the lists come from another version', async () => {
+    const bytes = await deflate(JSON.stringify({ v: 2, people: [[], [], []], lists: [] }))
+    await expect(unpackHistory(bytes)).rejects.toThrow('another version')
   })
 })

@@ -53,6 +53,7 @@ describe('console script (virtual:console-script)', () => {
 
 describe('production build', () => {
   let userscript: string | undefined
+  let serviceWorker: string | undefined
   let bundledJs = ''
 
   beforeAll(async () => {
@@ -65,6 +66,9 @@ describe('production build', () => {
     for (const file of outputs.flatMap(output => output.output)) {
       if (file.type === 'chunk') {
         bundledJs += file.code
+      } else if (file.fileName === 'sw.js') {
+        serviceWorker =
+          typeof file.source === 'string' ? file.source : new TextDecoder().decode(file.source)
       } else if (file.fileName === 'instaaudit.user.js') {
         userscript =
           typeof file.source === 'string' ? file.source : new TextDecoder().decode(file.source)
@@ -104,5 +108,20 @@ describe('production build', () => {
     expect(bundledJs).toContain('InstaAudit followers scan')
     expect(bundledJs).toContain('scanFollowers')
     expect(bundledJs).not.toContain(PLACEHOLDER)
+  })
+
+  // The userscript runs in the user's logged-in instagram.com session, so it must always come
+  // fresh from the site: a copy kept by the offline worker would keep running old code there.
+  it('keeps the app for offline use, but never the userscript', () => {
+    expect(serviceWorker).toBeDefined()
+    const code = serviceWorker ?? ''
+    expect(code).not.toContain('@@VERSION@@')
+    expect(code).not.toContain('@@FILES@@')
+    const list = code.match(/const FILES = (\[[\s\S]*?\])/)
+    expect(list).not.toBeNull()
+    const files = JSON.parse(list?.[1] ?? '[]') as string[]
+    expect(files).toContain('./')
+    expect(files.some(file => file.startsWith('assets/'))).toBe(true)
+    expect(files.filter(file => file.endsWith('.user.js'))).toEqual([])
   })
 })

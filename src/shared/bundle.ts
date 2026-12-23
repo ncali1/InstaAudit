@@ -10,9 +10,74 @@ interface Bundle {
   lists: [string, string, ListFormat, number[]][]
 }
 
-async function pipe(bytes: Uint8Array<ArrayBuffer>, through: GenericTransformStream): Promise<Uint8Array<ArrayBuffer>> {
+/** Limits on what a packed history may turn into. It is read from a camera, so it may come from
+ *  anyone: without them a few kilobytes that inflate to gigabytes, or lists that repeat one long
+ *  run, would freeze the tab. Both sit far above any real history, which writes each account once. */
+export const MAX_UNPACKED_BYTES = 32 * 1024 * 1024
+export const MAX_UNPACKED_ACCOUNTS = 2_000_000
+
+const TOO_BIG = 'There is more here than InstaAudit can take in at once.'
+const NOT_A_HISTORY = 'These lists couldn’t be read. Try copying them again.'
+
+async function pipe(
+  bytes: Uint8Array<ArrayBuffer>,
+  through: GenericTransformStream,
+  limit = Infinity
+): Promise<Uint8Array<ArrayBuffer>> {
   const stream = new Blob([bytes]).stream().pipeThrough(through as ReadableWritablePair)
-  return new Uint8Array(await new Response(stream).arrayBuffer())
+  const reader = (stream as ReadableStream<Uint8Array>).getReader()
+  const parts: Uint8Array[] = []
+  let length = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    length += value.length
+    if (length > limit) {
+      await reader.cancel()
+      throw new Error(TOO_BIG)
+    }
+    parts.push(value)
+  }
+  const whole = new Uint8Array(length)
+  let at = 0
+  for (const part of parts) {
+    whole.set(part, at)
+    at += part.length
+  }
+  return whole
+}
+
+const FORMATS = new Set(['json', 'csv', 'txt'])
+const isStrings = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((item) => typeof item === 'string')
+const isCounts = (value: unknown): value is number[] =>
+  Array.isArray(value) &&
+  value.length % 2 === 0 &&
+  value.every((item) => Number.isSafeInteger(item) && item >= 0)
+
+/** Checks the shape of a bundle that came from outside, so a bad one fails with a message. */
+function asBundle(value: unknown): Bundle {
+  if (typeof value !== 'object' || value === null) throw new Error(NOT_A_HISTORY)
+  const { v, people, lists } = value as Record<string, unknown>
+  if (v !== 1) throw new Error('These lists come from another version of InstaAudit.')
+  if (
+    !Array.isArray(people) ||
+    people.length !== 3 ||
+    !people.every(isStrings) ||
+    people[1].length !== people[0].length ||
+    people[2].length !== people[0].length
+  ) {
+    throw new Error(NOT_A_HISTORY)
+  }
+  const goodList = (list: unknown): boolean =>
+    Array.isArray(list) &&
+    list.length === 4 &&
+    typeof list[0] === 'string' &&
+    typeof list[1] === 'string' &&
+    FORMATS.has(list[2]) &&
+    isCounts(list[3])
+  if (!Array.isArray(lists) || !lists.every(goodList)) throw new Error(NOT_A_HISTORY)
+  return value as Bundle
 }
 
 export async function packHistory(snapshots: Snapshot[]): Promise<Uint8Array<ArrayBuffer>> {
@@ -47,20 +112,32 @@ export async function packHistory(snapshots: Snapshot[]): Promise<Uint8Array<Arr
 /** Turns a packed history back into the text of an "Export history" file, so it goes through the
  *  same checks as any other file that is added. */
 export async function unpackHistory(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
-  const text = new TextDecoder().decode(
-    await pipe(bytes, new DecompressionStream('deflate-raw'))
-  )
-  const { v, people, lists } = JSON.parse(text) as Bundle
-  if (v !== 1) throw new Error('These lists come from another version of InstaAudit.')
+  let text: string
+  try {
+    text = new TextDecoder().decode(
+      await pipe(bytes, new DecompressionStream('deflate-raw'), MAX_UNPACKED_BYTES)
+    )
+  } catch (err) {
+    throw err instanceof Error && err.message === TOO_BIG ? err : new Error(NOT_A_HISTORY)
+  }
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(text)
+  } catch {
+    throw new Error(NOT_A_HISTORY)
+  }
+  const { people, lists } = asBundle(parsed)
   const [usernames, ids, fullNames] = people
+  let total = 0
   return JSON.stringify({
     instaAuditHistory: 1,
     snapshots: lists.map(([fileName, loadedAt, format, runs]) => {
       const accounts: { username: string; id: string; fullName: string }[] = []
       for (let r = 0; r < runs.length; r += 2) {
-        const end = runs[r] + runs[r + 1]
         // A run can't reach past the people there are.
-        for (let n = runs[r]; n < end && n < usernames.length; n++) {
+        const end = Math.min(runs[r] + runs[r + 1], usernames.length)
+        for (let n = runs[r]; n < end; n++) {
+          if (++total > MAX_UNPACKED_ACCOUNTS) throw new Error(TOO_BIG)
           accounts.push({ username: usernames[n], id: ids[n], fullName: fullNames[n] })
         }
       }
